@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Shermay Focus — Updated</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@200;300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#1E1A2E;font-family:'Noto Sans SC','PingFang SC',sans-serif;padding:40px 16px 60px;background-image:radial-gradient(circle,rgba(140,120,200,0.06) 1px,transparent 1px);background-size:28px 28px;}
+svg.ic{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.plbl{text-align:center;font-size:10px;font-weight:200;color:rgba(255,255,255,0.2);letter-spacing:3px;margin-bottom:6px;}
+.psub{text-align:center;font-size:10px;font-weight:200;color:rgba(255,255,255,0.12);margin-bottom:36px;}
+.row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin-bottom:48px;}
+.col{display:flex;flex-direction:column;align-items:center;}
+.clbl{font-size:10px;font-weight:200;color:rgba(255,255,255,0.2);letter-spacing:2px;margin-bottom:8px;}
+
+/* Panel */
+.panel{width:360px;border-radius:16px;overflow:hidden;background:rgba(248,246,254,0.97);box-shadow:0 24px 64px rgba(0,0,0,0.45),0 4px 16px rgba(0,0,0,0.2);}
+.topbar{padding:13px 18px;background:rgba(248,246,254,0.98);border-bottom:1px solid rgba(100,80,180,0.08);display:flex;justify-content:space-between;align-items:center;}
+.app-name{font-family:'DM Serif Display',serif;font-size:15px;color:#1C1438;}
+.tab-row{display:flex;gap:2px;}
+.tp{padding:5px 12px;border-radius:20px;font-family:'Noto Sans SC';font-size:11px;font-weight:300;border:none;cursor:pointer;}
+.tp.on{background:#3C2E78;color:#fff;font-weight:400;}
+.tp.off{background:transparent;color:rgba(60,46,120,0.38);}
+
+/* TODAY hero */
+.today-bg{background:linear-gradient(155deg,#C8A882 0%,#BFA8C0 38%,#A89ACC 68%,#B8B4DC 100%);padding:18px 20px 16px;}
+.today-title{font-family:'DM Serif Display',serif;font-size:20px;color:#1C1438;margin-bottom:4px;}
+.today-sub{font-size:11px;font-weight:300;color:rgba(30,20,60,0.52);}
+
+/* ── TIMELINE STRIP ── */
+.timeline-strip{background:#fff;border-bottom:1px solid rgba(100,80,180,0.07);padding:12px 16px;}
+.tls-label{font-size:9px;font-weight:400;color:rgba(60,46,120,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;font-family:'Noto Sans SC';}
+.tls-bar{position:relative;height:28px;background:#F5F3FF;border-radius:8px;overflow:hidden;display:flex;}
+.tl-block{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:400;font-family:'Noto Sans SC';white-space:nowrap;overflow:hidden;}
+.tlb-focus{background:linear-gradient(90deg,#ADA0F2,#8878E0);color:#fff;}
+.tlb-rest{background:#C8EAD2;color:#2A7A45;}
+.tlb-light{background:#F0DAC8;color:#A04820;}
+.tlb-out{background:#DDEEFF;color:#1A5ECC;}
+.tlb-free{background:#F0EEFF;color:rgba(100,80,180,0.3);}
+.tls-hours{display:flex;justify-content:space-between;margin-top:5px;padding:0 2px;}
+.tls-hr{font-size:9px;font-weight:300;color:rgba(60,46,120,0.3);}
+.tl-legend{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;}
+.tl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.tl-leg-item{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:300;color:rgba(60,46,120,0.45);}
+
+/* Task cards */
+.body{padding:12px 14px;background:#F5F3FF;display:flex;flex-direction:column;gap:8px;}
+.tc{background:#fff;border-radius:13px;padding:12px 14px;border:1px solid rgba(100,80,180,0.08);}
+.tc.active{background:linear-gradient(135deg,#ADA0F2,#8878E0);border:none;}
+.tc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.tc-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ip{background:#D8D0F2;}.ig{background:#C8EAD2;}.io{background:#F0DAC8;}
+.tc-badge{font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;font-family:'Noto Sans SC';}
+.bd-w{background:rgba(255,255,255,0.2);color:rgba(255,255,255,0.9);}
+.bd-g{background:#E6F5EE;color:#286045;}
+.bd-o{background:#FFF3E8;color:#A0620A;}
+.tc-name{font-family:'DM Serif Display',serif;font-size:17px;color:#1C1438;margin-bottom:3px;}
+.tc.active .tc-name{color:#fff;}
+.tc-focus{display:flex;align-items:center;gap:4px;margin-bottom:6px;}
+.fd{width:5px;height:5px;border-radius:50%;}
+.dp{background:#7055CC;}.dl{background:#3A9060;}.dm{background:#C87030;}.dw{background:rgba(255,255,255,0.7);}
+.fl{font-size:11px;font-weight:400;font-family:'Noto Sans SC';}
+.lp{color:#7055CC;}.ll{color:#3A9060;}.lm{color:#C87030;}.lw{color:rgba(255,255,255,0.75);}
+.tc-desc{font-size:11px;font-weight:300;color:rgba(30,20,60,0.5);line-height:1.5;margin-bottom:10px;}
+.tc.active .tc-desc{color:rgba(255,255,255,0.62);}
+.tc-foot{display:flex;justify-content:space-between;align-items:center;}
+.tc-time{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:300;color:rgba(30,20,60,0.38);}
+.tc.active .tc-time{color:rgba(255,255,255,0.5);}
+.enter-btn{padding:7px 16px;border-radius:40px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:11px;font-weight:400;}
+.eb-primary{background:#3C2E78;color:#fff;}
+.eb-ghost{background:rgba(255,255,255,0.6);color:#3C2E78;}
+.eb-white{background:rgba(255,255,255,0.2);color:#fff;}
+
+.logic-card{margin:0;background:#fff;border-radius:13px;padding:12px 14px;border:1px solid rgba(100,80,180,0.07);}
+.lc-title{font-family:'DM Serif Display',serif;font-size:13px;color:#1C1438;margin-bottom:5px;}
+.lc-text{font-size:11px;font-weight:300;color:rgba(30,20,60,0.5);line-height:1.6;}
+.lc-text b{font-weight:500;color:#1C1438;}
+.action-row{display:flex;gap:8px;}
+.act-btn{flex:1;padding:9px;border-radius:40px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:11px;font-weight:300;background:rgba(100,80,180,0.08);color:#3C2E78;}
+
+/* ── PLAN PAGE ── */
+.plan-bg{position:relative;overflow:hidden;background:#C4BCDE;padding:18px 18px 16px;}
+.plan-bg::before{content:'';position:absolute;width:260px;height:260px;top:-60px;left:-50px;background:radial-gradient(ellipse,rgba(130,90,255,0.42) 0%,transparent 65%);border-radius:50%;filter:blur(44px);pointer-events:none;}
+.plan-bg::after{content:'';position:absolute;width:220px;height:220px;top:40px;right:-40px;background:radial-gradient(ellipse,rgba(60,200,255,0.28) 0%,transparent 65%);border-radius:50%;filter:blur(44px);pointer-events:none;}
+.pb2{position:absolute;width:180px;height:180px;bottom:40px;left:10px;background:radial-gradient(ellipse,rgba(220,80,190,0.2) 0%,transparent 65%);border-radius:50%;filter:blur(38px);pointer-events:none;}
+.plan-c{position:relative;z-index:1;}
+.plan-title{font-family:'DM Serif Display',serif;font-size:22px;color:#1C1440;line-height:1.2;margin-bottom:4px;}
+.plan-sub{font-size:11px;font-weight:300;color:rgba(40,28,90,0.5);margin-bottom:14px;}
+
+/* Plan sub-tabs */
+.plan-subtabs{display:flex;gap:6px;margin-bottom:14px;}
+.pst{padding:7px 16px;border-radius:20px;font-family:'Noto Sans SC';font-size:11px;font-weight:300;border:none;cursor:pointer;}
+.pst.on{background:rgba(255,255,255,0.72);color:#3C2E78;font-weight:500;}
+.pst.off{background:rgba(255,255,255,0.25);color:rgba(40,28,90,0.45);}
+
+.plan-lbl{font-size:9px;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:rgba(40,28,90,0.38);margin-bottom:6px;display:block;font-family:'Noto Sans SC';}
+.plan-field{background:rgba(255,255,255,0.48);backdrop-filter:blur(14px);border-radius:12px;border:1px solid rgba(255,255,255,0.75);padding:12px 14px;margin-bottom:11px;}
+.pf-text{font-family:'DM Serif Display',serif;font-size:15px;color:rgba(40,28,90,0.48);line-height:1.65;min-height:60px;}
+.pf-text.sm{min-height:0;font-size:13px;}
+.avail-big{font-family:'DM Serif Display',serif;font-size:30px;color:rgba(40,28,90,0.6);}
+.avail-unit{font-size:12px;font-weight:300;color:rgba(40,28,90,0.35);margin-left:5px;}
+.avail-hint{font-size:11px;font-weight:300;color:rgba(40,28,90,0.35);font-style:italic;margin-top:3px;}
+.energy-row{display:flex;gap:6px;margin-bottom:14px;}
+.eopt{flex:1;padding:10px 6px;border-radius:12px;text-align:center;cursor:pointer;background:rgba(255,255,255,0.28);border:1px solid rgba(255,255,255,0.45);}
+.eopt.on{background:rgba(255,255,255,0.72);border-color:rgba(255,255,255,0.95);}
+.el{font-size:11px;font-weight:300;color:rgba(40,28,90,0.38);font-family:'Noto Sans SC';}
+.el.on{color:#3C2E78;font-weight:500;}
+.es{font-size:10px;color:rgba(40,28,90,0.28);margin-top:2px;font-family:'Noto Sans SC';}
+.es.on{color:rgba(60,46,120,0.52);}
+.plan-btn{width:100%;padding:13px;border-radius:40px;border:none;cursor:pointer;background:linear-gradient(135deg,#6A42C0,#4A2E98);color:#fff;font-family:'DM Serif Display',serif;font-size:14px;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 5px 20px rgba(80,48,160,0.32);}
+
+/* ── WEEKLY VIEW ── */
+.week-bg{background:#F5F3FF;padding:14px 14px 16px;}
+.week-intro{background:rgba(255,255,255,0.7);border-radius:12px;border:1px solid rgba(100,80,180,0.08);padding:12px 14px;margin-bottom:12px;}
+.wi-title{font-family:'DM Serif Display',serif;font-size:14px;color:#1C1438;margin-bottom:4px;}
+.wi-sub{font-size:11px;font-weight:300;color:rgba(30,20,60,0.5);line-height:1.5;}
+.wi-input{margin-top:8px;background:#F5F3FF;border-radius:9px;padding:9px 11px;font-family:'DM Serif Display',serif;font-size:13px;color:rgba(60,46,120,0.45);line-height:1.6;min-height:50px;}
+.wi-btn{margin-top:8px;width:100%;padding:10px;border-radius:40px;border:none;cursor:pointer;background:#3C2E78;color:#fff;font-family:'Noto Sans SC';font-size:11px;font-weight:400;}
+
+/* Weekly calendar */
+.week-cal{background:#fff;border-radius:13px;border:1px solid rgba(100,80,180,0.08);overflow:hidden;}
+.wc-header{display:grid;grid-template-columns:36px repeat(7,1fr);border-bottom:1px solid rgba(100,80,180,0.08);}
+.wch-empty{background:#FAFAFE;padding:8px 0;}
+.wch-day{padding:8px 4px;text-align:center;background:#FAFAFE;border-left:1px solid rgba(100,80,180,0.06);}
+.wchd-name{font-size:9px;font-weight:400;color:rgba(60,46,120,0.45);font-family:'Noto Sans SC';}
+.wchd-num{font-family:'DM Serif Display',serif;font-size:14px;color:#1C1438;}
+.wchd-num.today{background:#3C2E78;color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:13px;}
+/* Time rows */
+.wc-body{display:flex;flex-direction:column;}
+.wc-row{display:grid;grid-template-columns:36px repeat(7,1fr);border-bottom:1px solid rgba(100,80,180,0.04);min-height:26px;}
+.wc-time{font-size:9px;font-weight:300;color:rgba(60,46,120,0.35);padding:6px 4px 0;text-align:right;font-family:'Noto Sans SC';}
+.wc-cell{border-left:1px solid rgba(100,80,180,0.04);padding:2px;}
+.wc-block{border-radius:4px;padding:2px 5px;font-size:9px;font-weight:400;font-family:'Noto Sans SC';line-height:1.3;}
+.wcb-focus{background:#EAE6FF;color:#5040A0;}
+.wcb-busy{background:#FFE8E0;color:#A04020;}
+.wcb-light{background:#E8F5EE;color:#286045;}
+.wcb-free{background:transparent;}
+.wc-legend{display:flex;gap:10px;padding:8px 10px;border-top:1px solid rgba(100,80,180,0.06);flex-wrap:wrap;}
+.wcl{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:300;color:rgba(60,46,120,0.45);}
+.wcld{width:8px;height:8px;border-radius:2px;}
+
+/* Timer page */
+.timer-bg{background:linear-gradient(155deg,#DDD6F0 0%,#C8C0E6 45%,#D0CCEC 100%);padding:22px 18px 18px;}
+.session-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.45);border-radius:40px;padding:6px 15px;border:1px solid rgba(255,255,255,0.7);font-size:11px;font-weight:400;letter-spacing:1px;color:#3C2E78;text-transform:uppercase;font-family:'Noto Sans SC';margin-bottom:12px;}
+.sdot{width:6px;height:6px;border-radius:50%;background:#7055CC;}
+.t-task{font-family:'DM Serif Display',serif;font-size:13px;font-style:italic;color:rgba(40,30,80,0.52);margin-bottom:6px;}
+.t-num{font-family:'DM Serif Display',serif;font-size:58px;color:#221848;letter-spacing:-3px;line-height:1;margin-bottom:18px;}
+.t-ctrls{display:flex;align-items:center;gap:10px;}
+.t-circle{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;}
+.t-pill{padding:11px 28px;border-radius:40px;border:none;cursor:pointer;background:#3C2E78;color:#fff;font-family:'DM Serif Display',serif;font-size:14px;letter-spacing:1px;}
+.panel-sec{padding:0 14px 12px;background:#F5F3FF;display:flex;flex-direction:column;gap:8px;}
+.sec-card{background:#fff;border-radius:13px;padding:12px 14px;border:1px solid rgba(100,80,180,0.07);}
+.sc-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.sc-lbl{font-size:9px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;color:rgba(60,46,120,0.42);font-family:'Noto Sans SC';}
+.sc-btns{display:flex;gap:5px;}
+.scb{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:10px;}
+.scb-d{background:#3C2E78;color:#fff;}
+.scb-l{background:rgba(100,80,180,0.08);color:rgba(60,46,120,0.5);font-weight:300;}
+.snd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.snd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 5px;border-radius:10px;font-size:10px;font-weight:300;font-family:'Noto Sans SC';cursor:pointer;}
+.son{background:#3C2E78;color:#fff;}
+.soff{background:rgba(100,80,180,0.06);color:rgba(60,46,120,0.52);}
+.sempty{background:transparent;border:1.5px dashed rgba(100,80,180,0.16);color:rgba(100,80,180,0.28);}
+.slib{width:100%;margin-top:6px;padding:8px;border-radius:10px;border:none;cursor:pointer;background:rgba(100,80,180,0.06);font-family:'Noto Sans SC';font-size:10px;font-weight:300;color:rgba(60,46,120,0.48);display:flex;align-items:center;justify-content:center;gap:5px;}
+.vid{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:11px;cursor:pointer;margin-bottom:5px;}
+.vp{background:#3C2E78;}.vi{background:rgba(100,80,180,0.06);}
+.vthumb{width:48px;height:30px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:2px;}
+.vtt{font-family:'Noto Serif SC';font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.vdd{font-size:10px;font-weight:300;}
+.vp .vtt{color:#fff;}.vp .vdd{color:rgba(255,255,255,0.45);}
+.vi .vtt{color:#1C1438;}.vi .vdd{color:rgba(60,46,120,0.4);}
+.vlive{color:#C03040!important;}
+.start-btn{width:100%;padding:13px;border-radius:40px;border:none;cursor:pointer;background:linear-gradient(135deg,#6A42C0,#4A2E98);color:#fff;font-family:'DM Serif Display',serif;font-size:14px;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 5px 20px rgba(80,48,160,0.32);}
+</style>
+</head>
+<body>
+
+<div class="plbl">SHERMAY FOCUS · 菜单栏弹窗 · 更新版</div>
+<div class="psub">今日时间线 · 进入专注按钮 · 周计划视图</div>
+
+<div class="row">
+
+<!-- ══ 今日（含时间线） ══ -->
+<div class="col">
+<div class="clbl">今 日 · 含时间线预览</div>
+<div class="panel">
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tp off">计划</button>
+      <button class="tp on">今日</button>
+      <button class="tp off">历史</button>
+      <button class="tp off">设置</button>
+    </div>
+  </div>
+  <div class="today-bg">
+    <div class="today-title">今天的最优安排</div>
+    <div class="today-sub">根据你的精力节律，AI 已排好顺序</div>
+  </div>
+
+  <!-- Timeline strip -->
+  <div class="timeline-strip">
+    <div class="tls-label">今日时间线</div>
+    <div class="tls-bar">
+      <!-- 9-10:30 英语作业 -->
+      <div class="tl-block tlb-focus" style="width:18.75%;">英语作业</div>
+      <!-- 10:30-10:40 buffer -->
+      <div class="tl-block tlb-free" style="width:1.25%;"></div>
+      <!-- 10:40-11:00 邮件 -->
+      <div class="tl-block tlb-light" style="width:2.5%;">邮件</div>
+      <!-- 11:00-14:30 free -->
+      <div class="tl-block tlb-free" style="width:43.75%;"></div>
+      <!-- 14:30-15:15 超市 -->
+      <div class="tl-block tlb-out" style="width:9.375%;">超市</div>
+      <!-- 15:15-15:30 buffer -->
+      <div class="tl-block tlb-free" style="width:1.875%;"></div>
+      <!-- 15:30-16:00 健身 -->
+      <div class="tl-block tlb-rest" style="width:6.25%;">健身</div>
+      <!-- 16:00-20:00 free -->
+      <div class="tl-block tlb-free" style="width:16.25%;"></div>
+    </div>
+    <div class="tls-hours">
+      <span class="tls-hr">9</span>
+      <span class="tls-hr">11</span>
+      <span class="tls-hr">13</span>
+      <span class="tls-hr">15</span>
+      <span class="tls-hr">17</span>
+      <span class="tls-hr">19</span>
+    </div>
+    <div class="tl-legend">
+      <div class="tl-leg-item"><div class="tl-dot" style="background:#8878E0;"></div>专注</div>
+      <div class="tl-leg-item"><div class="tl-dot" style="background:#3A9060;"></div>休息</div>
+      <div class="tl-leg-item"><div class="tl-dot" style="background:#C87030;"></div>轻任务</div>
+      <div class="tl-leg-item"><div class="tl-dot" style="background:#5599EE;"></div>外出</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- Active task -->
+    <div class="tc active">
+      <div class="tc-top">
+        <div class="tc-icon ip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.6"><path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26C17.81 13.47 19 11.38 19 9c0-3.87-3.13-7-7-7z"/></svg></div>
+        <span class="tc-badge bd-w">专注</span>
+      </div>
+      <div class="tc-name">英语作业</div>
+      <div class="tc-focus"><div class="fd dw"></div><span class="fl lw">峰值专注</span></div>
+      <div class="tc-desc">高认知负荷，安排在上午精力最佳时段。</div>
+      <div class="tc-foot">
+        <div class="tc-time"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>90 分钟</div>
+        <button class="enter-btn eb-white">进入专注 →</button>
+      </div>
+    </div>
+    <!-- Rest task -->
+    <div class="tc">
+      <div class="tc-top">
+        <div class="tc-icon ig"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#2A7A45" stroke-width="1.6"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg></div>
+        <span class="tc-badge bd-g">休息</span>
+      </div>
+      <div class="tc-name">放松一下</div>
+      <div class="tc-focus"><div class="fd dl"></div><span class="fl ll">低强度</span></div>
+      <div class="tc-desc">短暂离屏，防止认知疲劳。</div>
+      <div class="tc-foot">
+        <div class="tc-time"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(30,20,60,0.38)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>15 分钟</div>
+        <button class="enter-btn eb-ghost">进行中</button>
+      </div>
+    </div>
+    <!-- Light task -->
+    <div class="tc">
+      <div class="tc-top">
+        <div class="tc-icon io"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#A04820" stroke-width="1.6"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <span class="tc-badge bd-o">轻任务</span>
+      </div>
+      <div class="tc-name">回老师邮件</div>
+      <div class="tc-focus"><div class="fd dm"></div><span class="fl lm">中等精力</span></div>
+      <div class="tc-desc">认知消耗低，放在午后处理。</div>
+      <div class="tc-foot">
+        <div class="tc-time"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(30,20,60,0.38)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>20 分钟</div>
+        <button class="enter-btn eb-primary">进入专注 →</button>
+      </div>
+    </div>
+    <div class="logic-card">
+      <div class="lc-title">今日排程逻辑</div>
+      <div class="lc-text">采用<b>前置高耗能</b>策略，上午处理最难任务，穿插休息防止透支。</div>
+    </div>
+    <div class="action-row">
+      <button class="act-btn">移到明天</button>
+      <button class="act-btn">重新排</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 计时器（进入后设置） ══ -->
+<div class="col">
+<div class="clbl">计 时 器 · 进入后先设置</div>
+<div class="panel">
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tp off">计划</button>
+      <button class="tp on">今日</button>
+      <button class="tp off">历史</button>
+      <button class="tp off">设置</button>
+    </div>
+  </div>
+  <div class="timer-bg">
+    <div class="session-pill"><div class="sdot"></div>准备专注</div>
+    <div class="t-task">英语作业 · 90 分钟</div>
+    <div class="t-num">90:00</div>
+    <div class="t-ctrls">
+      <button class="t-circle"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#3C2E78" stroke-width="1.8"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="panel-sec" style="padding-top:12px;">
+    <!-- Sound -->
+    <div class="sec-card">
+      <div class="sc-hdr">
+        <div class="sc-lbl">背景声音</div>
+        <div class="sc-btns"><button class="scb scb-l">编辑</button></div>
+      </div>
+      <div class="snd-grid">
+        <div class="snd son"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2"/></svg>咖啡厅</div>
+        <div class="snd soff"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>褐噪音</div>
+        <div class="snd soff"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20"/><path d="M2 12h20"/></svg>街景</div>
+        <div class="snd soff"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>图书馆</div>
+        <div class="snd sempty"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加</div>
+        <div class="snd sempty"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加</div>
+      </div>
+      <button class="slib"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>声音库</button>
+    </div>
+    <!-- Study With Me -->
+    <div class="sec-card">
+      <div class="sc-hdr">
+        <div class="sc-lbl">Study With Me</div>
+        <div class="sc-btns">
+          <button class="scb scb-d"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" x2="21" y1="20" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" x2="21" y1="15" y2="21"/></svg>随机</button>
+          <button class="scb scb-l"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>更多</button>
+        </div>
+      </div>
+      <div class="vid vp">
+        <div class="vthumb" style="background:linear-gradient(135deg,#C8B0E8,#9070C0);"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div style="flex:1;min-width:0;"><div class="vtt">Study With Me · Cafe Ambience</div><div class="vdd">2 小时 14 分钟</div></div>
+        <div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.6);flex-shrink:0;"></div>
+      </div>
+      <div class="vid vi">
+        <div class="vthumb" style="background:linear-gradient(135deg,#B0C8E8,#8090C0);"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div style="flex:1;min-width:0;"><div class="vtt">4-Hour Deep Work Session</div><div class="vdd">4 小时 02 分钟</div></div>
+        <svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(60,46,120,0.2)" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+      </div>
+      <div class="vid vi" style="margin-bottom:0">
+        <div class="vthumb" style="background:linear-gradient(135deg,#E8C0C8,#C090A0);"><div style="width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.9);"></div><div style="font-size:8px;color:rgba(255,255,255,0.95);font-weight:600;margin-left:3px;">LIVE</div></div>
+        <div style="flex:1;min-width:0;"><div class="vtt">직방 Study Room · Live</div><div class="vdd vlive">直播中</div></div>
+        <svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(60,46,120,0.2)" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+      </div>
+    </div>
+    <!-- Start button -->
+    <button class="start-btn">开始专注 <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="#fff" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+  </div>
+</div>
+</div>
+
+<!-- ══ 计划 今天版 ══ -->
+<div class="col">
+<div class="clbl">计 划 · 今天</div>
+<div class="panel">
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tp on">计划</button>
+      <button class="tp off">今日</button>
+      <button class="tp off">历史</button>
+      <button class="tp off">设置</button>
+    </div>
+  </div>
+  <div class="plan-bg">
+    <div class="pb2"></div>
+    <div class="plan-c">
+      <div class="plan-title">今天有什么要做？</div>
+      <div class="plan-sub">不用想顺序，直接写出来就好</div>
+      <div class="plan-subtabs">
+        <button class="pst on">今天</button>
+        <button class="pst off">本周</button>
+      </div>
+      <span class="plan-lbl">任务清单</span>
+      <div class="plan-field"><div class="pf-text">英语作业、回邮件、超市购物、健身半小时…</div></div>
+      <span class="plan-lbl">可用时间</span>
+      <div class="plan-field">
+        <div><span class="avail-big">5</span><span class="avail-unit">小时</span></div>
+        <div class="avail-hint">上午 9 点到 12 点，下午 2 点以后</div>
+      </div>
+      <span class="plan-lbl">当前精力</span>
+      <div class="energy-row">
+        <div class="eopt"><div class="el">低</div><div class="es">疲惫</div></div>
+        <div class="eopt on"><div class="el on">中</div><div class="es on">正常</div></div>
+        <div class="eopt"><div class="el">高</div><div class="es">充沛</div></div>
+      </div>
+      <button class="plan-btn">帮我排 <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+
+<!-- ROW 2: 周计划 -->
+<div class="plbl" style="margin-bottom:8px;">周 计 划 视 图</div>
+<div class="psub" style="margin-bottom:24px;">先告诉 AI 这周的固定事项，再排学习时间</div>
+
+<div class="row">
+
+<!-- 周计划输入 -->
+<div class="col">
+<div class="clbl">第一步 · 告诉 AI 本周安排</div>
+<div class="panel">
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tp on">计划</button>
+      <button class="tp off">今日</button>
+      <button class="tp off">历史</button>
+      <button class="tp off">设置</button>
+    </div>
+  </div>
+  <div class="plan-bg">
+    <div class="pb2"></div>
+    <div class="plan-c">
+      <div class="plan-title">本周有什么安排？</div>
+      <div class="plan-sub">先告诉我固定事项，AI 再帮你填入学习计划</div>
+      <div class="plan-subtabs">
+        <button class="pst off">今天</button>
+        <button class="pst on">本周</button>
+      </div>
+    </div>
+  </div>
+  <div class="week-bg">
+    <div class="week-intro">
+      <div class="wi-title">本周固定事项</div>
+      <div class="wi-sub">告诉 AI 这周哪些时间不能用来学习，比如聚餐、健身、家庭安排等</div>
+      <div class="wi-input">周二晚上 7 点聚餐、周四下午健身 2 小时、周六全天家庭活动、周日上午睡懒觉…</div>
+      <button class="wi-btn">生成本周总览 →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 周视图总览 -->
+<div class="col">
+<div class="clbl">第二步 · 本周总览</div>
+<div class="panel">
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tp on">计划</button>
+      <button class="tp off">今日</button>
+      <button class="tp off">历史</button>
+      <button class="tp off">设置</button>
+    </div>
+  </div>
+  <div class="plan-bg" style="padding-bottom:12px;">
+    <div class="pb2"></div>
+    <div class="plan-c">
+      <div class="plan-title">本周总览</div>
+      <div class="plan-sub">灰色为占用时间，紫色为学习时间，空白可安排</div>
+      <div class="plan-subtabs">
+        <button class="pst off">今天</button>
+        <button class="pst on">本周</button>
+      </div>
+    </div>
+  </div>
+  <div class="week-bg">
+    <div class="week-cal">
+      <!-- Header -->
+      <div class="wc-header">
+        <div class="wch-empty"></div>
+        <div class="wch-day"><div class="wchd-name">周一</div><div class="wchd-num today">27</div></div>
+        <div class="wch-day"><div class="wchd-name">周二</div><div class="wchd-num">28</div></div>
+        <div class="wch-day"><div class="wchd-name">周三</div><div class="wchd-num">29</div></div>
+        <div class="wch-day"><div class="wchd-name">周四</div><div class="wchd-num">30</div></div>
+        <div class="wch-day"><div class="wchd-name">周五</div><div class="wchd-num">31</div></div>
+        <div class="wch-day"><div class="wchd-name">周六</div><div class="wchd-num">1</div></div>
+        <div class="wch-day"><div class="wchd-name">周日</div><div class="wchd-num">2</div></div>
+      </div>
+      <!-- Time rows -->
+      <div class="wc-body">
+        <div class="wc-row">
+          <div class="wc-time">9</div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">英语作业</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">PTE练习</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">Database</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">英语作业</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">PTE练习</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-busy">家庭活动</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-busy">睡懒觉</div></div>
+        </div>
+        <div class="wc-row">
+          <div class="wc-time">11</div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">Database</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">Database</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-light">回邮件</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">PTE练习</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-light">整理笔记</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-busy">家庭活动</div></div>
+          <div class="wc-cell"></div>
+        </div>
+        <div class="wc-row">
+          <div class="wc-time">14</div>
+          <div class="wc-cell"></div>
+          <div class="wc-cell"></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">英语作业</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-busy">健身</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">Database</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-busy">家庭活动</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-focus">自由学习</div></div>
+        </div>
+        <div class="wc-row">
+          <div class="wc-time">17</div>
+          <div class="wc-cell"><div class="wc-block wcb-light">健身</div></div>
+          <div class="wc-cell"><div class="wc-block wcb-busy">聚餐</div></div>
+          <div class="wc-cell"></div>
+          <div class="wc-cell"></div>
+          <div class="wc-cell"></div>
+          <div class="wc-cell"></div>
+          <div class="wc-cell"></div>
+        </div>
+      </div>
+      <div class="wc-legend">
+        <div class="wcl"><div class="wcld" style="background:#EAE6FF;"></div>学习时间</div>
+        <div class="wcl"><div class="wcld" style="background:#FFE8E0;"></div>固定事项</div>
+        <div class="wcl"><div class="wcld" style="background:#E8F5EE;"></div>轻任务</div>
+        <div class="wcl"><div class="wcld" style="background:#F5F3FF;border:1px solid rgba(100,80,180,0.1);"></div>空闲</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="wi-btn" style="background:rgba(100,80,180,0.08);color:#3C2E78;font-weight:400;">调整学习时间安排</button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

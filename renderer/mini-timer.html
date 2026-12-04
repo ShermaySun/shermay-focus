@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-app-region:no-drag; }
+    html, body {
+      width:280px; height:100px;
+      background:transparent;
+      overflow:hidden;
+    }
+    .shell {
+      width:280px; height:100px;
+      background:rgba(26,21,48,0.95);
+      border-radius:16px;
+      display:flex; align-items:center;
+      padding:0 18px;
+      gap:14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,0.08);
+      cursor:move;
+      -webkit-app-region:drag;
+    }
+    .ring {
+      position:relative;
+      width:60px; height:60px;
+      flex-shrink:0;
+      -webkit-app-region:no-drag;
+    }
+    .ring svg { width:60px; height:60px; transform:rotate(-90deg); }
+    .ring-bg { fill:none; stroke:rgba(255,255,255,0.1); stroke-width:4; }
+    .ring-prog { fill:none; stroke:#ADA0F2; stroke-width:4; stroke-linecap:round;
+      stroke-dasharray:163.4; stroke-dashoffset:163.4;
+      transition:stroke-dashoffset 0.5s linear; }
+    .ring-time {
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'DM Serif Display', serif;
+      font-size:14px; color:#fff;
+      -webkit-app-region:no-drag;
+    }
+    .info { flex:1; min-width:0; -webkit-app-region:no-drag; }
+    .task-name {
+      font-family:'Noto Sans SC', sans-serif;
+      font-size:13px; font-weight:600; color:#fff;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      margin-bottom:4px;
+    }
+    .task-sub {
+      font-family:'Noto Sans SC', sans-serif;
+      font-size:11px; color:rgba(255,255,255,0.45);
+    }
+    .close-btn {
+      width:24px; height:24px; border-radius:50%;
+      background:rgba(255,255,255,0.08);
+      border:none; color:rgba(255,255,255,0.5);
+      font-size:12px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+      -webkit-app-region:no-drag;
+      transition:background 0.15s;
+    }
+    .close-btn:hover { background:rgba(255,255,255,0.16); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="ring">
+      <svg viewBox="0 0 60 60">
+        <circle class="ring-bg" cx="30" cy="30" r="26"/>
+        <circle class="ring-prog" id="rp" cx="30" cy="30" r="26"/>
+      </svg>
+      <div class="ring-time" id="rt">00:00</div>
+    </div>
+    <div class="info">
+      <div class="task-name" id="tn">Focusing…</div>
+      <div class="task-sub" id="ts">Time reminders enabled</div>
+    </div>
+    <button class="close-btn" id="cb">✕</button>
+  </div>
+
+  <script>
+    const api = window.sf;
+    const rp = document.getElementById('rp');
+    const rt = document.getElementById('rt');
+    const tn = document.getElementById('tn');
+    const ts = document.getElementById('ts');
+    const cb = document.getElementById('cb');
+    const C  = 2 * Math.PI * 26; // ≈163.4
+
+    cb.addEventListener('click', () => { if(api) api.miniTimerHide(); });
+
+    let totalSeconds = 25 * 60;
+    const fmt = (sec) => {
+      const m = Math.floor(Math.max(0, sec) / 60).toString().padStart(2, '0');
+      const s = Math.floor(Math.max(0, sec) % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    };
+    if (api) {
+      api.onMiniUpdate((payload = {}) => {
+        const remaining = Number(payload.remaining);
+        if (Number.isFinite(payload.total) && payload.total > 0) totalSeconds = payload.total;
+        const hasLegacy = Number.isFinite(remaining);
+        const timeStr = hasLegacy ? fmt(remaining) : payload.timeStr;
+        const pct = hasLegacy ? Math.max(0, Math.min(1, 1 - remaining / totalSeconds)) : (payload.pct || 0);
+        rt.textContent = timeStr || '00:00';
+        rp.style.strokeDashoffset = C * (1 - pct);
+        if (payload.task || payload.taskName) tn.textContent = payload.task || payload.taskName;
+        if (payload.sub) ts.textContent = payload.sub;
+      });
+    }
+  </script>
+</body>
+</html>

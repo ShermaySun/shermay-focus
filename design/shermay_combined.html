@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Shermay Focus</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#1C1828;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;font-family:'Noto Sans SC','PingFang SC',sans-serif;}
+svg.ic{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+
+.row{display:flex;gap:32px;justify-content:center;align-items:flex-start;}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.lbl{font-size:10px;font-weight:300;color:rgba(255,255,255,0.2);letter-spacing:2px;margin-bottom:4px;}
+
+.window{width:900px;height:600px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:#F5F3EE;box-shadow:0 40px 100px rgba(0,0,0,0.55),0 8px 24px rgba(0,0,0,0.25);}
+
+/* Titlebar */
+.titlebar{height:38px;background:#EDEBE4;display:flex;align-items:center;padding:0 14px;gap:6px;border-bottom:1px solid rgba(0,0,0,0.06);flex-shrink:0;}
+.dot{width:11px;height:11px;border-radius:50%;}
+.dr{background:#FF5F57;}.dy{background:#FFBD2E;}.dg{background:#28CA41;}
+.tb-name{font-size:12px;font-weight:400;color:rgba(26,20,16,0.45);margin-left:8px;font-family:'Noto Sans SC';}
+
+/* Body */
+.body{flex:1;display:flex;overflow:hidden;}
+
+/* Sidebar */
+.sb{width:195px;background:#EDEBE4;flex-shrink:0;padding:20px 0;border-right:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;}
+.sb-brand{padding:0 16px 16px;border-bottom:1px solid rgba(0,0,0,0.06);margin-bottom:14px;display:flex;align-items:center;gap:9px;}
+.sb-icon{width:32px;height:32px;border-radius:8px;background:#4A3E7A;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-n{font-size:13px;font-weight:500;color:#1A1410;}
+.sb-s{font-size:10px;font-weight:300;color:rgba(26,20,16,0.4);margin-top:1px;}
+.nav{flex:1;padding:0 8px;}
+.ni{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:400;color:rgba(26,20,16,0.45);cursor:pointer;margin-bottom:2px;}
+.ni.on{background:#4A3E7A;color:#fff;}
+.ni.on svg{stroke:#fff;}
+.ni svg{stroke:rgba(26,20,16,0.38);width:13px;height:13px;}
+
+/* Main */
+.main{flex:1;display:flex;overflow:hidden;}
+
+/* LEFT panel — input */
+.left{width:340px;flex-shrink:0;border-right:1px solid rgba(0,0,0,0.06);padding:24px 22px;display:flex;flex-direction:column;background:#F5F3EE;}
+.page-sub{font-size:11px;font-weight:300;color:rgba(26,20,16,0.38);margin-bottom:20px;line-height:1.5;}
+.field-lbl{font-size:9px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:rgba(26,20,16,0.35);margin-bottom:8px;}
+.ta{width:100%;height:100px;background:#fff;border:1px solid rgba(0,0,0,0.07);border-radius:12px;padding:14px 16px;font-family:'Noto Sans SC',sans-serif;font-size:13px;font-weight:300;color:rgba(26,20,16,0.75);line-height:1.75;resize:none;outline:none;}
+.ta::placeholder{color:rgba(26,20,16,0.28);}
+.ta:focus{border-color:rgba(74,62,122,0.28);}
+.hint{font-size:10px;font-weight:300;color:rgba(26,20,16,0.28);margin-top:7px;font-style:italic;margin-bottom:20px;}
+.energy-row{display:flex;gap:7px;margin-bottom:24px;}
+.eo{flex:1;padding:11px 6px;border-radius:11px;text-align:center;cursor:pointer;border:1px solid rgba(0,0,0,0.08);background:#fff;}
+.eo.on{background:#1A1410;border-color:#1A1410;}
+.eo-n{font-size:12px;font-weight:500;color:rgba(26,20,16,0.5);margin-bottom:2px;}
+.eo.on .eo-n{color:#fff;}
+.eo-d{font-size:10px;font-weight:300;color:rgba(26,20,16,0.3);}
+.eo.on .eo-d{color:rgba(255,255,255,0.5);}
+.go-btn{width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;background:#1A1410;color:#fff;font-family:'DM Serif Display',serif;font-size:15px;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:auto;}
+
+/* RIGHT panel — AI result */
+.right{flex:1;overflow-y:auto;padding:24px 24px 24px;display:flex;flex-direction:column;gap:0;}
+
+/* Result header */
+.result-header{margin-bottom:16px;}
+.result-eyebrow{font-family:'DM Serif Display',serif;font-style:italic;font-size:13px;color:rgba(26,20,16,0.4);margin-bottom:4px;}
+.result-title{font-size:13px;font-weight:300;color:rgba(26,20,16,0.55);line-height:1.55;margin-bottom:14px;}
+
+/* Timeline bar */
+.tl-bar-wrap{margin-bottom:18px;}
+.tl-label{font-size:9px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:rgba(26,20,16,0.35);margin-bottom:7px;}
+.tl-bar{height:18px;border-radius:9px;overflow:hidden;display:flex;margin-bottom:7px;}
+.tlb-focus{background:#5B4E8C;flex:3;}
+.tlb-rest{background:#A8C8A0;flex:1;}
+.tlb-light{background:#C8A878;flex:1.5;}
+.tl-legend{display:flex;gap:12px;}
+.tl-li{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:300;color:rgba(26,20,16,0.45);}
+.tl-dot{width:6px;height:6px;border-radius:50%;}
+
+/* Task cards */
+.tc{background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:16px 18px;margin-bottom:8px;box-shadow:0 1px 8px rgba(0,0,0,0.04);}
+.tc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.tc-tags{display:flex;gap:6px;}
+.tag{font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;}
+.t-focus{background:rgba(74,62,122,0.1);color:#4A3E7A;}
+.t-mid{background:rgba(200,140,80,0.12);color:#8A5A18;}
+.tc-idx{font-size:10px;font-weight:300;color:rgba(26,20,16,0.35);}
+.tc-name{font-family:'DM Serif Display',serif;font-size:22px;color:#1A1410;margin-bottom:5px;line-height:1.2;}
+.tc-focus-row{display:flex;align-items:center;gap:5px;margin-bottom:6px;}
+.fc-dot{width:5px;height:5px;border-radius:50%;background:#4A3E7A;}
+.fc-lbl{font-size:11px;font-weight:500;color:#4A3E7A;}
+.tc-desc{font-size:11px;font-weight:300;color:rgba(26,20,16,0.5);line-height:1.6;margin-bottom:12px;}
+.tc-foot{display:flex;justify-content:space-between;align-items:center;}
+.tc-dur{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:300;color:rgba(26,20,16,0.4);}
+.enter-btn{padding:8px 18px;border-radius:40px;border:none;cursor:pointer;background:#1A1410;color:#fff;font-size:11px;font-weight:500;font-family:'Noto Sans SC';}
+
+/* Rest block */
+.rest{background:#F0EDE8;border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+.rest-left{display:flex;align-items:center;gap:10px;}
+.rest-icon{width:30px;height:30px;border-radius:8px;background:#E0D8C8;display:flex;align-items:center;justify-content:center;}
+.rest-name{font-size:13px;font-weight:500;color:#1A1410;}
+.rest-desc{font-size:10px;font-weight:300;color:rgba(26,20,16,0.45);margin-top:1px;}
+.rest-dur{font-size:11px;font-weight:300;color:rgba(26,20,16,0.4);}
+
+/* Logic */
+.logic{background:#F0EDE8;border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+.logic-title{font-size:12px;font-weight:600;color:#1A1410;margin-bottom:4px;}
+.logic-text{font-size:11px;font-weight:300;color:rgba(26,20,16,0.55);line-height:1.6;}
+.action-row{display:flex;gap:8px;margin-top:4px;}
+.act-btn{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.1);background:#fff;font-size:11px;font-weight:400;color:rgba(26,20,16,0.6);cursor:pointer;font-family:'Noto Sans SC';}
+</style>
+</head>
+<body>
+
+<div class="row">
+
+<!-- ① 输入状态（排之前） -->
+<div class="col">
+<div class="lbl">输入状态</div>
+<div class="window">
+  <div class="titlebar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><div class="tb-name">Shermay Focus</div></div>
+  <div class="body">
+    <div class="sb">
+      <div class="sb-brand"><div class="sb-icon"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sb-n">Shermay Focus</div><div class="sb-s">专为你定制</div></div></div>
+      <div class="nav">
+        <div class="ni on"><svg class="ic" viewBox="0 0 24 24" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="ni"><svg class="ic" viewBox="0 0 24 24" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="ni"><svg class="ic" viewBox="0 0 24 24" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+    </div>
+    <div class="main">
+      <!-- Left: input -->
+      <div class="left">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#1A1410;margin-bottom:6px;">今天有什么要做？</div>
+        <div class="page-sub">直接写，不用想顺序。AI 会按 ADHD 友好的方式帮你安排。</div>
+        <div class="field-lbl">任务清单</div>
+        <textarea class="ta" placeholder="英语作业、回邮件、超市购物、健身半小时…&#10;&#10;可以说「作业最重要」"></textarea>
+        <div class="hint">不用写时间，也不用分步骤</div>
+        <div class="field-lbl">可用时间</div>
+        <input type="text" placeholder="比如：上午3小时，下午2小时…" style="width:100%;background:#fff;border:1px solid rgba(0,0,0,0.07);border-radius:12px;padding:12px 16px;font-family:'Noto Sans SC',sans-serif;font-size:13px;font-weight:300;color:rgba(26,20,16,0.75);outline:none;margin-bottom:16px;">
+        <div class="field-lbl">当前精力</div>
+        <div class="energy-row">
+          <div class="eo"><div class="eo-n">低</div><div class="eo-d">疲惫</div></div>
+          <div class="eo on"><div class="eo-n">中</div><div class="eo-d">正常</div></div>
+          <div class="eo"><div class="eo-n">高</div><div class="eo-d">充沛</div></div>
+        </div>
+        <button class="go-btn">帮我排 <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <!-- Right: empty state -->
+      <div class="right" style="align-items:center;justify-content:center;display:flex;">
+        <div style="text-align:center;">
+          <div style="width:52px;height:52px;border-radius:50%;background:#EDEBE4;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+            <svg class="ic" width="22" height="22" viewBox="0 0 24 24" stroke="rgba(26,20,16,0.3)" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div style="font-size:13px;font-weight:300;color:rgba(26,20,16,0.35);line-height:1.6;">写完任务后<br>AI 排好的计划会显示在这里</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ② 生成后状态 -->
+<div class="col">
+<div class="lbl">生成后</div>
+<div class="window">
+  <div class="titlebar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><div class="tb-name">Shermay Focus</div></div>
+  <div class="body">
+    <div class="sb">
+      <div class="sb-brand"><div class="sb-icon"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sb-n">Shermay Focus</div><div class="sb-s">专为你定制</div></div></div>
+      <div class="nav">
+        <div class="ni on"><svg class="ic" viewBox="0 0 24 24" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="ni"><svg class="ic" viewBox="0 0 24 24" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="ni"><svg class="ic" viewBox="0 0 24 24" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+    </div>
+    <div class="main">
+      <!-- Left: input (dimmed after generating) -->
+      <div class="left" style="opacity:0.6;">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#1A1410;margin-bottom:6px;">今天有什么要做？</div>
+        <div class="page-sub">直接写，不用想顺序。AI 会按 ADHD 友好的方式帮你安排。</div>
+        <div class="field-lbl">任务清单</div>
+        <textarea class="ta" readonly>英语作业（今天要交）、回老师邮件、超市购物、健身半小时</textarea>
+        <div class="hint" style="margin-bottom:20px;">不用写时间，也不用分步骤</div>
+        <div class="field-lbl">可用时间</div>
+        <input type="text" value="上午 9–12 点，下午 2 点以后" readonly style="width:100%;background:#fff;border:1px solid rgba(0,0,0,0.07);border-radius:12px;padding:12px 16px;font-family:'Noto Sans SC',sans-serif;font-size:13px;font-weight:300;color:rgba(26,20,16,0.55);outline:none;margin-bottom:16px;">
+        <div class="field-lbl">当前精力</div>
+        <div class="energy-row">
+          <div class="eo"><div class="eo-n">低</div><div class="eo-d">疲惫</div></div>
+          <div class="eo on"><div class="eo-n">中</div><div class="eo-d">正常</div></div>
+          <div class="eo"><div class="eo-n">高</div><div class="eo-d">充沛</div></div>
+        </div>
+        <button class="go-btn" style="opacity:0.5;">帮我排 →</button>
+      </div>
+      <!-- Right: AI result -->
+      <div class="right">
+        <div class="result-header">
+          <div class="result-eyebrow">Today's Study Plan</div>
+          <div class="result-title">AI 已按 ADHD 友好顺序排好：先处理高认知任务，每块之间强制休息。</div>
+        </div>
+
+        <!-- Timeline bar -->
+        <div class="tl-bar-wrap">
+          <div class="tl-label">学习计划占比</div>
+          <div class="tl-bar">
+            <div class="tlb-focus" style="flex:2.5;"></div>
+            <div class="tlb-rest" style="flex:0.8;"></div>
+            <div class="tlb-focus" style="flex:2;opacity:0.7;"></div>
+            <div class="tlb-rest" style="flex:0.8;"></div>
+            <div class="tlb-light" style="flex:1.5;"></div>
+            <div class="tlb-light" style="flex:1;opacity:0.7;background:#D4B090;"></div>
+          </div>
+          <div class="tl-legend">
+            <div class="tl-li"><div class="tl-dot" style="background:#5B4E8C;"></div>专注任务</div>
+            <div class="tl-li"><div class="tl-dot" style="background:#A8C8A0;"></div>休息</div>
+            <div class="tl-li"><div class="tl-dot" style="background:#C8A878;"></div>轻任务</div>
+          </div>
+        </div>
+
+        <!-- Task 1 -->
+        <div class="tc">
+          <div class="tc-top">
+            <div class="tc-tags"><span class="tag t-focus">专注</span><span class="tag t-mid">中等精力</span></div>
+            <span class="tc-idx">第 1 个任务</span>
+          </div>
+          <div class="tc-name">英语作业</div>
+          <div class="tc-focus-row"><div class="fc-dot"></div><span class="fc-lbl">峰值专注</span></div>
+          <div class="tc-desc">高认知负荷，优先处理，精力最好时完成。短块降低启动阻力。</div>
+          <div class="tc-foot">
+            <div class="tc-dur"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>25 分钟</div>
+            <button class="enter-btn">进入专注 →</button>
+          </div>
+        </div>
+
+        <!-- Rest 1 -->
+        <div class="rest">
+          <div class="rest-left">
+            <div class="rest-icon"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="rgba(26,20,16,0.4)" stroke-width="1.6"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg></div>
+            <div><div class="rest-name">休息</div><div class="rest-desc">专注后强制断开，避免效率崩塌</div></div>
+          </div>
+          <div class="rest-dur">10 MIN</div>
+        </div>
+
+        <!-- Task 2 -->
+        <div class="tc">
+          <div class="tc-top">
+            <div class="tc-tags"><span class="tag t-focus">专注</span><span class="tag t-mid">中等精力</span></div>
+            <span class="tc-idx">第 2 个任务</span>
+          </div>
+          <div class="tc-name">英语作业（续）</div>
+          <div class="tc-focus-row"><div class="fc-dot"></div><span class="fc-lbl">峰值专注</span></div>
+          <div class="tc-desc">第二块趁还有余力处理，同样用短块保护注意力。</div>
+          <div class="tc-foot">
+            <div class="tc-dur"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>25 分钟</div>
+            <button class="enter-btn">进入专注 →</button>
+          </div>
+        </div>
+
+        <!-- Rest 2 -->
+        <div class="rest">
+          <div class="rest-left">
+            <div class="rest-icon"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="rgba(26,20,16,0.4)" stroke-width="1.6"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg></div>
+            <div><div class="rest-name">休息</div><div class="rest-desc">再次充电，为后续轻任务续航</div></div>
+          </div>
+          <div class="rest-dur">10 MIN</div>
+        </div>
+
+        <!-- Task 3 (light) -->
+        <div class="tc" style="border-color:rgba(200,168,120,0.2);">
+          <div class="tc-top">
+            <div class="tc-tags"><span class="tag" style="background:rgba(200,140,80,0.12);color:#8A5A18;">轻任务</span></div>
+            <span class="tc-idx">第 3 个任务</span>
+          </div>
+          <div class="tc-name">回老师邮件</div>
+          <div class="tc-focus-row"><div class="fc-dot" style="background:#C87030;"></div><span class="fc-lbl" style="color:#C87030;">低精力可做</span></div>
+          <div class="tc-desc">认知消耗低，放在精力自然下降后处理。</div>
+          <div class="tc-foot">
+            <div class="tc-dur"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>15 分钟</div>
+            <button class="enter-btn" style="background:#4A3E7A;">进入专注 →</button>
+          </div>
+        </div>
+
+        <!-- Logic -->
+        <div class="logic">
+          <div class="logic-title">今日排程逻辑</div>
+          <div class="logic-text">中等精力采用两段 25 分钟短块策略，按认知负荷从高到低排列，每块之间强制休息，全程控制在 2 小时内。</div>
+          <div class="action-row">
+            <button class="act-btn">编辑计划</button>
+            <button class="act-btn">重新排</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+</body>
+</html>

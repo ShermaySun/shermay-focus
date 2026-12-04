@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 304px; height: 100%; background: transparent; overflow: hidden; }
+    button { border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.42; }
+    .mini-widget {
+      width: 304px; height: 100%; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(220,210,255,0.82) 0%, rgba(200,185,250,0.75) 50%, rgba(215,205,255,0.78) 100%);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 20px 60px rgba(100,80,180,0.25), 0 4px 16px rgba(100,80,180,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
+      padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 5px; -webkit-app-region: drag;
+    }
+    .mw-top { display: flex; justify-content: space-between; align-items: center; -webkit-app-region: no-drag; }
+    .mw-task { font-family: "DM Serif Display", serif; font-size: 13px; color: #2A1E55; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mw-time { font-family: "DM Serif Display", serif; font-size: 28px; color: #1C1440; letter-spacing: -1px; line-height: 1; flex-shrink: 0; }
+    .mw-bar-bg { height: 3px; background: rgba(100,80,180,0.15); border-radius: 3px; }
+    .mw-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg,#7048C8,#A080E8); border-radius: 3px; transition: width 0.2s linear; }
+    .mw-row-timer { display: flex; justify-content: space-between; align-items: center; -webkit-app-region: no-drag; gap: 8px; }
+    .mw-label { font-size: 10px; font-weight: 300; color: rgba(60,46,120,0.5); font-family: "Noto Sans SC", sans-serif; letter-spacing: 0.2px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mw-ctrls { display: flex; gap: 4px; flex-shrink: 0; }
+    .mw-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 10px; border-radius:20px; font-family:"Noto Sans SC",sans-serif; font-size:9px; font-weight:400; white-space:nowrap; }
+    .mw-pause { background: rgba(100,80,180,0.12); color: rgba(60,46,120,0.7); }
+    .mw-finish { background: #4A2E98; color: #fff; }
+    .mw-sound-row {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      -webkit-app-region: no-drag;
+      margin: 0 -2px 0;
+      padding: 6px 2px 0;
+      border-top: 1px solid rgba(100,80,180,0.14);
+    }
+    .mw-sound-row.is-on { display: flex; }
+    .mw-sound-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .mw-sound-lbl { font-size: 9px; font-weight: 500; color: rgba(60,46,120,0.4); flex-shrink: 0; letter-spacing: 0.5px; }
+    .mw-sound-name { flex: 1; min-width: 0; font-size: 10px; font-weight: 400; color: #2A1E55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mw-music {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 500;
+      background: rgba(112,72,200,0.18);
+      color: #3D2870;
+    }
+    .mw-music.is-playing { background: rgba(112,72,200,0.28); color: #2A1458; }
+    .mw-vol-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding-left: 0;
+    }
+    .mw-vol-lbl { font-size: 9px; font-weight: 500; color: rgba(60,46,120,0.38); flex-shrink: 0; }
+    .mw-vol-range {
+      flex: 1;
+      min-width: 0;
+      height: 4px;
+      accent-color: #7048C8;
+      cursor: pointer;
+    }
+    .mw-vol-pct { font-size: 9px; font-weight: 500; color: rgba(60,46,120,0.45); width: 30px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="mini-widget">
+    <div class="mw-top">
+      <div id="mw-task" class="mw-task">Focus task</div>
+      <div id="mw-time" class="mw-time">25:00</div>
+    </div>
+    <div class="mw-bar-bg"><div id="mw-bar" class="mw-bar-fill"></div></div>
+    <div class="mw-row-timer">
+      <div id="mw-label" class="mw-label">Focusing</div>
+      <div class="mw-ctrls">
+        <button type="button" id="mw-pause" class="mw-btn mw-pause" aria-label="Pause"></button>
+        <button type="button" id="mw-finish" class="mw-btn mw-finish">Finish</button>
+      </div>
+    </div>
+    <div id="mw-sound-row" class="mw-sound-row">
+      <div class="mw-sound-top">
+        <span class="mw-sound-lbl">Audio</span>
+      <span id="mw-sound-name" class="mw-sound-name">—</span>
+      <button type="button" id="mw-music" class="mw-music" disabled title="Choose a background sound on the timer screen first.">Play</button>
+      </div>
+      <div class="mw-vol-line">
+        <span class="mw-vol-lbl">Volume</span>
+        <input type="range" id="mw-vol" class="mw-vol-range" min="0" max="100" step="1" value="65" aria-label="Background sound volume" />
+        <span id="mw-vol-pct" class="mw-vol-pct">65%</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const api = window.sf;
+    const taskEl = document.getElementById("mw-task");
+    const timeEl = document.getElementById("mw-time");
+    const barEl = document.getElementById("mw-bar");
+    const labelEl = document.getElementById("mw-label");
+    const pauseBtn = document.getElementById("mw-pause");
+    const finishBtn = document.getElementById("mw-finish");
+    const soundRow = document.getElementById("mw-sound-row");
+    const soundNameEl = document.getElementById("mw-sound-name");
+    const musicBtn = document.getElementById("mw-music");
+    const volRange = document.getElementById("mw-vol");
+    const volPctEl = document.getElementById("mw-vol-pct");
+
+    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    const iconPauseSvg = '<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><rect x="7" y="5" width="3" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="3" height="14" rx="1" fill="currentColor"/></svg>';
+    const iconPlaySvg = '<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><polygon points="8 5 19 12 8 19 8 5" fill="currentColor"/></svg>';
+
+    let isRunning = true;
+    let endsAtMs = null;
+    let totalSecs = 25 * 60;
+    let localTickId = null;
+
+    const stopLocalTick = () => {
+      if (localTickId != null) {
+        clearInterval(localTickId);
+        localTickId = null;
+      }
+    };
+
+    const paintRemaining = (rem) => {
+      const r = Math.max(0, Math.floor(Number(rem) || 0));
+      const min = String(Math.floor(r / 60)).padStart(2, "0");
+      const sec = String(r % 60).padStart(2, "0");
+      timeEl.textContent = `${min}:${sec}`;
+      const pct = totalSecs > 0 ? 1 - r / totalSecs : 0;
+      barEl.style.width = `${Math.round(clamp(pct, 0, 1) * 100)}%`;
+    };
+
+    const syncEndsAtFromRemaining = (rem) => {
+      const r = Math.max(0, Math.floor(Number(rem) || 0));
+      if (!isRunning || r <= 0) return;
+      if (!Number.isFinite(endsAtMs) || endsAtMs <= Date.now()) {
+        endsAtMs = Date.now() + r * 1000;
+      }
+    };
+
+    const startLocalTick = () => {
+      stopLocalTick();
+      if (!isRunning || !Number.isFinite(endsAtMs)) return;
+      const tick = () => {
+        if (!isRunning || !Number.isFinite(endsAtMs)) return;
+        const rem = Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000));
+        paintRemaining(rem);
+        if (rem <= 0) stopLocalTick();
+      };
+      tick();
+      localTickId = setInterval(tick, 250);
+    };
+
+    const syncPauseButton = () => {
+      pauseBtn.innerHTML = isRunning ? iconPauseSvg : iconPlaySvg;
+      pauseBtn.setAttribute('aria-label', isRunning ? 'Pause' : 'Resume');
+      labelEl.textContent = isRunning ? 'Focusing' : 'Paused';
+    };
+
+    let musicAvailable = false;
+    let musicPlaying = false;
+    let musicTitle = "";
+
+    const applyVolUi = (v01) => {
+      const v = clamp(Number(v01) || 0, 0, 1);
+      const p = Math.round(v * 100);
+      if (volRange) volRange.value = String(p);
+      if (volPctEl) volPctEl.textContent = `${p}%`;
+    };
+
+    const syncMusicRow = () => {
+      const showRow = musicAvailable || musicPlaying;
+      soundRow.classList.toggle("is-on", showRow);
+      soundNameEl.textContent = musicTitle || (musicPlaying ? "Background sounds" : "None selected");
+      const canUse = musicAvailable || musicPlaying;
+      musicBtn.disabled = !canUse;
+      musicBtn.classList.toggle("is-playing", musicPlaying);
+      if (!canUse) {
+        musicBtn.textContent = "Play";
+        musicBtn.title = "Choose and play a sound in the main timer window first.";
+        return;
+      }
+      musicBtn.title = musicPlaying ? "Pause background audio" : "Play background audio";
+      musicBtn.textContent = musicPlaying ? "Pause audio" : "Play audio";
+    };
+
+    pauseBtn.addEventListener("click", () => {
+      api?.miniTimerAction?.("toggle");
+    });
+    musicBtn.addEventListener("click", () => {
+      if (musicBtn.disabled) return;
+      api?.miniTimerAction?.("toggle-sound");
+    });
+    volRange?.addEventListener("input", (e) => {
+      const pct = Number(e.target?.value);
+      const v = clamp((Number.isFinite(pct) ? pct : 65) / 100, 0, 1);
+      if (volPctEl) volPctEl.textContent = `${Math.round(v * 100)}%`;
+      api?.miniTimerAction?.({ action: "set-sound-volume", volume: v });
+    });
+    finishBtn.addEventListener("click", () => {
+      api?.miniTimerAction?.("finish");
+      api?.miniTimerHide?.();
+    });
+
+    api?.onMiniUpdate?.((payload = {}) => {
+      if (payload.task || payload.taskName) taskEl.textContent = payload.task || payload.taskName;
+      if (Number.isFinite(Number(payload.total)) && Number(payload.total) > 0) {
+        totalSecs = Math.floor(Number(payload.total));
+      }
+      if (typeof payload.running === "boolean") {
+        isRunning = payload.running;
+      }
+      const ea = Number(payload.endsAt);
+      if (Number.isFinite(ea) && ea > 0) {
+        endsAtMs = ea;
+      } else if (!isRunning) {
+        endsAtMs = null;
+      } else if (Number.isFinite(Number(payload.remaining))) {
+        syncEndsAtFromRemaining(payload.remaining);
+      }
+      if (isRunning && Number.isFinite(endsAtMs)) {
+        paintRemaining(Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000)));
+        startLocalTick();
+      } else if (Number.isFinite(Number(payload.remaining))) {
+        stopLocalTick();
+        paintRemaining(Number(payload.remaining));
+      } else if (payload.timeStr) {
+        stopLocalTick();
+        timeEl.textContent = payload.timeStr;
+      }
+      syncPauseButton();
+      if (payload.sub) labelEl.textContent = payload.sub;
+      if (typeof payload.musicAvailable === "boolean") {
+        musicAvailable = payload.musicAvailable;
+      }
+      if (typeof payload.musicPlaying === "boolean") {
+        musicPlaying = payload.musicPlaying;
+      }
+      if (musicPlaying && !musicAvailable) musicAvailable = true;
+      if (typeof payload.musicTitle === "string") {
+        musicTitle = payload.musicTitle;
+      }
+      if (typeof payload.musicVolume === "number" && Number.isFinite(payload.musicVolume)) {
+        if (document.activeElement !== volRange) {
+          applyVolUi(payload.musicVolume);
+        }
+      }
+      syncMusicRow();
+    });
+    syncPauseButton();
+    applyVolUi(0.65);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!isRunning || !Number.isFinite(endsAtMs)) return;
+      paintRemaining(Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000)));
+      startLocalTick();
+    });
+  </script>
+</body>
+</html>

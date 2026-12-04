@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Shermay Focus — Wide Complete</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@200;300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#2A2235;font-family:'Noto Sans SC','PingFang SC',sans-serif;padding:40px 20px 60px;background-image:radial-gradient(circle,rgba(180,160,220,0.05) 1px,transparent 1px);background-size:28px 28px;}
+svg.ic{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.plbl{text-align:center;font-size:10px;font-weight:200;color:rgba(255,255,255,0.18);letter-spacing:3px;margin-bottom:6px;}
+.psub{text-align:center;font-size:10px;font-weight:200;color:rgba(255,255,255,0.1);margin-bottom:36px;}
+.stack{display:flex;flex-direction:column;gap:32px;align-items:center;}
+.clbl{font-size:10px;font-weight:200;color:rgba(255,255,255,0.18);letter-spacing:2px;margin-bottom:8px;align-self:flex-start;}
+.col{display:flex;flex-direction:column;align-items:center;width:100%;}
+
+/* Shell */
+.wide{width:900px;border-radius:16px;overflow:hidden;box-shadow:0 32px 90px rgba(0,0,0,0.6),0 8px 24px rgba(0,0,0,0.3);}
+.titlebar{background:#EAE6DC;padding:11px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,0,0,0.06);}
+.md{width:11px;height:11px;border-radius:50%;}
+.mr{background:#FF5F57;}.my{background:#FFBD2E;}.mg{background:#28CA41;}
+.tbn{font-family:'DM Serif Display',serif;font-size:13px;color:#2A2118;margin-left:10px;opacity:0.7;}
+.layout{display:flex;}
+
+/* Sidebar */
+.sb{width:210px;background:#EAE6DC;flex-shrink:0;padding:20px 0;border-right:1px solid rgba(0,0,0,0.07);display:flex;flex-direction:column;min-height:500px;}
+.sb-logo{padding:0 18px 18px;border-bottom:1px solid rgba(0,0,0,0.06);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.sb-logo-icon{width:34px;height:34px;border-radius:10px;background:#5B4E8C;display:flex;align-items:center;justify-content:center;}
+.sbn{font-family:'DM Serif Display',serif;font-size:14px;color:#2A2118;}
+.sbs{font-size:10px;font-weight:300;color:rgba(42,33,24,0.45);margin-top:1px;}
+.sb-nav{flex:1;padding:0 10px;display:flex;flex-direction:column;gap:2px;}
+.sbi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:300;color:rgba(42,33,24,0.52);}
+.sbi.on{background:#5B4E8C;color:#fff;}
+.sbi.on svg{stroke:#fff;}
+.sbi svg{stroke:rgba(42,33,24,0.42);}
+.sb-footer{padding:16px 18px 0;border-top:1px solid rgba(0,0,0,0.06);}
+.sb-el{font-size:9px;font-weight:400;color:rgba(42,33,24,0.35);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-family:'Noto Sans SC';}
+.sb-eb{height:4px;background:rgba(0,0,0,0.08);border-radius:4px;}
+.sb-ef{height:100%;width:65%;background:linear-gradient(90deg,#7B6AAC,#A090CC);border-radius:4px;}
+
+/* Sidebar helper */
+.sidebar-std{
+  display:contents;
+}
+
+/* Main bg */
+.main{flex:1;background:#F2EFE8;overflow:hidden;}
+
+/* ── TIMELINE STRIP (wide) ── */
+.tls-wide{background:#fff;border-bottom:1px solid rgba(0,0,0,0.06);padding:14px 28px;}
+.tls-lbl{font-size:9px;font-weight:400;color:rgba(42,33,24,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px;font-family:'Noto Sans SC';}
+.tls-bar{position:relative;height:32px;background:#F5F3EE;border-radius:8px;overflow:hidden;display:flex;}
+.tl-block{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:400;font-family:'Noto Sans SC';white-space:nowrap;overflow:hidden;}
+.tlb-focus{background:linear-gradient(90deg,#9B8ED0,#7B6AAC);color:#fff;}
+.tlb-rest{background:#C8DCC8;color:#286045;}
+.tlb-light{background:#F0DAC8;color:#A04820;}
+.tlb-out{background:#C8D8E8;color:#184A6A;}
+.tlb-free{background:#F2EFE8;}
+.tls-hours{display:flex;justify-content:space-between;margin-top:5px;padding:0 2px;}
+.tls-hr{font-size:9px;font-weight:300;color:rgba(42,33,24,0.3);}
+.tls-legend{display:flex;gap:14px;margin-top:9px;}
+.tl-li{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:300;color:rgba(42,33,24,0.45);}
+.tl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ── TODAY HEADER ── */
+.t-header{padding:22px 28px 18px;border-bottom:1px solid rgba(0,0,0,0.06);background:#F2EFE8;display:flex;justify-content:space-between;align-items:flex-start;}
+.th-eyebrow{font-family:'DM Serif Display',serif;font-size:14px;font-style:italic;color:rgba(42,33,24,0.45);margin-bottom:5px;}
+.th-desc{font-size:12px;font-weight:300;color:rgba(42,33,24,0.5);max-width:380px;line-height:1.6;}
+.reschedule-btn{padding:10px 22px;border-radius:40px;border:1px solid rgba(0,0,0,0.14);background:#fff;font-family:'Noto Sans SC';font-size:12px;font-weight:400;color:#2A2118;cursor:pointer;}
+
+/* Time blocks */
+.tb{padding:0 28px;}
+.tb-hdr{display:flex;justify-content:space-between;align-items:center;padding:18px 0 14px;border-bottom:1px solid rgba(0,0,0,0.07);margin-bottom:16px;}
+.tb-time{font-size:13px;font-weight:300;color:rgba(42,33,24,0.45);letter-spacing:0.5px;}
+.tb-cat{font-size:10px;font-weight:500;color:rgba(91,78,140,0.6);letter-spacing:2px;text-transform:uppercase;}
+
+/* Task cards */
+.task-row{display:flex;gap:12px;margin-bottom:14px;}
+.tc-main{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.06);padding:20px 22px;flex:1;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+.tc-small{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.06);padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+.tc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.tc-tags{display:flex;gap:7px;}
+.tag{font-size:10px;font-weight:500;padding:4px 11px;border-radius:20px;letter-spacing:0.5px;font-family:'Noto Sans SC';}
+.tag-deep{background:rgba(91,78,140,0.1);color:#4A3E7A;}
+.tag-energy{background:rgba(200,140,80,0.14);color:#8A5A18;}
+.tag-rest{background:rgba(80,160,120,0.12);color:#286045;}
+.tag-light{background:rgba(160,120,80,0.12);color:#6A4818;}
+.tag-out{background:rgba(80,120,160,0.12);color:#184A6A;}
+.tc-time-lbl{font-size:11px;font-weight:300;color:rgba(42,33,24,0.4);}
+.tc-name{font-family:'DM Serif Display',serif;font-size:24px;color:#1A1410;margin-bottom:7px;line-height:1.15;}
+.tc-focus{display:flex;align-items:center;gap:5px;margin-bottom:8px;}
+.fdot{width:5px;height:5px;border-radius:50%;}
+.dp{background:#7055CC;}.dl{background:#3A9060;}.dm{background:#C87030;}
+.flbl{font-size:11px;font-weight:400;font-family:'Noto Sans SC';}
+.lp{color:#7055CC;}.ll{color:#3A9060;}.lm{color:#C87030;}
+.tc-desc{font-size:12px;font-weight:300;color:rgba(42,33,24,0.52);line-height:1.6;margin-bottom:14px;}
+.tc-foot{display:flex;justify-content:space-between;align-items:center;}
+.tc-dur{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:300;color:rgba(42,33,24,0.4);}
+.enter-btn{padding:9px 20px;border-radius:40px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:11px;font-weight:400;background:#2A2118;color:#fff;}
+
+/* Small card row */
+.sm-card{display:flex;align-items:center;gap:14px;}
+.sm-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.smi-peach{background:#F0D8C0;}.smi-sage{background:#C8DCC8;}.smi-blue{background:#C0D4E8;}
+.sm-name{font-family:'DM Serif Display',serif;font-size:16px;color:#1A1410;margin-bottom:3px;}
+.sm-desc{font-size:11px;font-weight:300;color:rgba(42,33,24,0.48);line-height:1.5;}
+.sm-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.sm-dur{font-size:12px;font-weight:300;color:rgba(42,33,24,0.42);}
+.check{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.check-done{background:#5B4E8C;}
+.check-empty{border:1.5px solid rgba(0,0,0,0.12);background:transparent;}
+
+/* Info card */
+.info-card{background:#F8F5EE;border-radius:16px;border:1px solid rgba(0,0,0,0.05);padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;flex:0 0 200px;}
+.info-icon{width:38px;height:38px;border-radius:50%;background:rgba(91,78,140,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:3px;}
+.info-title{font-family:'DM Serif Display',serif;font-size:14px;color:#1A1410;}
+.info-sub{font-size:11px;font-weight:300;color:rgba(42,33,24,0.48);font-style:italic;line-height:1.5;}
+
+/* Logic + action */
+.logic-wrap{margin:0 28px 14px;background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:14px 16px;}
+.lc-title{font-family:'DM Serif Display',serif;font-size:14px;color:#1A1410;margin-bottom:5px;}
+.lc-text{font-size:11px;font-weight:300;color:rgba(42,33,24,0.52);line-height:1.6;}
+.lc-text b{font-weight:500;color:#1A1410;}
+.action-row{display:flex;gap:8px;padding:0 28px 18px;}
+.act-btn{flex:1;padding:10px;border-radius:40px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:11px;font-weight:400;background:rgba(91,78,140,0.08);color:#2A2118;}
+
+/* ── TIMER (wide) ── */
+.timer-shell{min-height:500px;position:relative;overflow:hidden;background:#1A1530;display:flex;}
+.timer-shell::before{content:'';position:absolute;width:600px;height:600px;top:-120px;left:-80px;background:radial-gradient(ellipse,rgba(160,100,200,0.3) 0%,transparent 58%);border-radius:50%;filter:blur(70px);pointer-events:none;}
+.timer-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:48px 40px;position:relative;z-index:1;}
+.t-exit{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:300;color:rgba(255,255,255,0.3);letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-bottom:32px;}
+.t-status{font-size:10px;font-weight:300;color:rgba(255,255,255,0.3);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:10px;}
+.t-task-name{font-family:'DM Serif Display',serif;font-style:italic;font-size:16px;color:rgba(255,255,255,0.45);margin-bottom:14px;}
+.t-digits{font-family:'DM Serif Display',serif;font-size:96px;color:#fff;letter-spacing:-5px;line-height:1;margin-bottom:24px;}
+.t-ctrls{display:flex;gap:12px;margin-bottom:28px;}
+.t-pause{padding:13px 36px;border-radius:40px;border:none;cursor:pointer;background:#5B4E8C;color:#fff;font-family:'DM Serif Display',serif;font-size:15px;letter-spacing:1px;}
+.t-finish{padding:13px 36px;border-radius:40px;border:none;cursor:pointer;background:rgba(255,255,255,0.1);color:#fff;font-family:'DM Serif Display',serif;font-size:15px;letter-spacing:1px;border:1px solid rgba(255,255,255,0.15);}
+.t-quote{font-family:'DM Serif Display',serif;font-style:italic;font-size:12px;color:rgba(255,255,255,0.2);max-width:300px;line-height:1.7;}
+.timer-right{width:300px;flex-shrink:0;background:rgba(255,255,255,0.04);border-left:1px solid rgba(255,255,255,0.06);padding:24px 20px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;overflow-y:auto;}
+.tr-title{font-family:'DM Serif Display',serif;font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:2px;}
+.tr-card{background:rgba(255,255,255,0.07);backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,0.1);padding:14px 15px;}
+.tr-lbl{font-size:9px;font-weight:300;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;font-family:'Noto Sans SC';}
+.snd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.snd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 5px;border-radius:10px;font-size:10px;font-weight:300;font-family:'Noto Sans SC';cursor:pointer;}
+.son{background:#5B4E8C;color:#fff;}
+.soff{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.45);}
+.sempty{background:transparent;border:1.5px dashed rgba(255,255,255,0.12);color:rgba(255,255,255,0.2);}
+.slib-btn{width:100%;margin-top:6px;padding:8px;border-radius:10px;border:none;cursor:pointer;background:rgba(255,255,255,0.05);font-family:'Noto Sans SC';font-size:10px;font-weight:300;color:rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;gap:5px;}
+.vid-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.vid-btns{display:flex;gap:5px;}
+.vpill{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:10px;}
+.vpill-d{background:#5B4E8C;color:#fff;}
+.vpill-l{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4);}
+.vid{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;margin-bottom:5px;}
+.vid.vp{background:#5B4E8C;}.vid.vi{background:rgba(255,255,255,0.05);}
+.vthumb{width:46px;height:30px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:2px;}
+.vtt{font-family:'Noto Serif SC';font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.vdd{font-size:10px;font-weight:300;}
+.vid.vp .vtt{color:#fff;}.vid.vp .vdd{color:rgba(255,255,255,0.45);}
+.vid.vi .vtt{color:rgba(255,255,255,0.75);}.vid.vi .vdd{color:rgba(255,255,255,0.35);}
+.vlive{color:#E05050!important;}
+.start-now{width:100%;padding:13px;border-radius:40px;border:none;cursor:pointer;background:linear-gradient(135deg,#7B6AAC,#5B4E8C);color:#fff;font-family:'DM Serif Display',serif;font-size:14px;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 5px 20px rgba(91,78,140,0.4);}
+
+/* ── PLAN (wide) ── */
+.plan-main{background:#F2EFE8;padding:0;}
+.plan-header{padding:22px 28px 18px;background:#F8F5EE;border-bottom:1px solid rgba(0,0,0,0.06);}
+.plan-eyebrow{font-family:'DM Serif Display',serif;font-size:13px;font-style:italic;color:rgba(42,33,24,0.45);margin-bottom:5px;}
+.plan-headline{font-family:'DM Serif Display',serif;font-size:20px;color:#1A1410;margin-bottom:4px;}
+.plan-tagline{font-size:12px;font-weight:300;color:rgba(42,33,24,0.42);line-height:1.5;}
+.plan-subtabs-wide{display:flex;gap:8px;margin-top:12px;}
+.pstw{padding:8px 22px;border-radius:40px;font-family:'Noto Sans SC';font-size:12px;font-weight:300;border:none;cursor:pointer;}
+.pstw.on{background:#2A2118;color:#fff;font-weight:400;}
+.pstw.off{background:rgba(0,0,0,0.06);color:rgba(42,33,24,0.45);}
+
+.plan-body{display:flex;gap:16px;padding:20px 28px;}
+.plan-left,.plan-right{flex:1;display:flex;flex-direction:column;gap:12px;}
+.plan-card{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.06);padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+.pc-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.pc-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.pci-g{background:#E6F5EE;}.pci-p{background:#EAE6F8;}.pci-o{background:#F5EEE6;}
+.pc-title{font-family:'DM Serif Display',serif;font-size:15px;color:#1A1410;}
+.pc-sub{font-size:11px;font-weight:300;color:rgba(42,33,24,0.4);}
+.plan-textarea{width:100%;min-height:150px;background:#F8F5EE;border:none;border-radius:10px;padding:13px;font-family:'DM Serif Display',serif;font-size:14px;color:rgba(42,33,24,0.45);line-height:1.7;resize:none;}
+.avail-sess{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;background:#F8F5EE;border-radius:10px;margin-bottom:8px;}
+.as-left{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:300;color:#1A1410;}
+.as-time{font-size:12px;font-weight:300;color:rgba(42,33,24,0.5);}
+.avail-add{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:10px;border:1.5px dashed rgba(0,0,0,0.15);font-size:12px;font-weight:300;color:rgba(42,33,24,0.38);cursor:pointer;}
+.energy-row-wide{display:flex;gap:8px;margin-top:4px;}
+.eow{flex:1;padding:12px 8px;border-radius:12px;text-align:center;cursor:pointer;}
+.eow.off{background:#F8F5EE;border:1px solid rgba(0,0,0,0.07);}
+.eow.on{background:#2A2118;border:1px solid #2A2118;}
+.ew-lbl{font-size:12px;font-weight:300;color:rgba(42,33,24,0.45);font-family:'Noto Sans SC';}
+.ew-lbl.on{color:#fff;font-weight:400;}
+.ew-sub{font-size:10px;color:rgba(42,33,24,0.3);margin-top:2px;font-family:'Noto Sans SC';}
+.ew-sub.on{color:rgba(255,255,255,0.6);}
+.quote-card{background:linear-gradient(135deg,#C8B8D8,#A898C0);border-radius:16px;padding:20px;min-height:80px;display:flex;align-items:center;justify-content:center;}
+.qt{font-family:'DM Serif Display',serif;font-style:italic;font-size:14px;color:rgba(255,255,255,0.85);text-align:center;line-height:1.6;}
+.plan-go-wrap{padding:0 28px 24px;}
+.plan-go{width:100%;padding:15px;border-radius:40px;border:none;cursor:pointer;background:#2A2118;color:#fff;font-family:'DM Serif Display',serif;font-size:16px;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:10px;}
+
+/* ── WEEKLY VIEW (wide) ── */
+.week-main{background:#F2EFE8;padding:0;}
+.week-intro-wide{padding:20px 28px;background:#F8F5EE;border-bottom:1px solid rgba(0,0,0,0.06);}
+.wi-card{background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+.wi-title{font-family:'DM Serif Display',serif;font-size:16px;color:#1A1410;margin-bottom:4px;}
+.wi-sub{font-size:12px;font-weight:300;color:rgba(42,33,24,0.5);line-height:1.5;margin-bottom:12px;}
+.wi-input{background:#F8F5EE;border-radius:10px;padding:11px 13px;font-family:'DM Serif Display',serif;font-size:14px;color:rgba(42,33,24,0.45);line-height:1.6;min-height:56px;}
+.wi-btn-wide{margin-top:10px;padding:11px 28px;border-radius:40px;border:none;cursor:pointer;background:#2A2118;color:#fff;font-family:'Noto Sans SC';font-size:12px;font-weight:400;}
+.week-body{padding:20px 28px 24px;}
+.wc-card{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.06);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.04);margin-bottom:14px;}
+.wc-hdr-row{display:grid;grid-template-columns:44px repeat(7,1fr);border-bottom:1px solid rgba(0,0,0,0.06);}
+.wch-empty{background:#FAFAF8;padding:10px 0;}
+.wch-day{padding:10px 6px;text-align:center;background:#FAFAF8;border-left:1px solid rgba(0,0,0,0.05);}
+.wchd-name{font-size:9px;font-weight:400;color:rgba(42,33,24,0.45);font-family:'Noto Sans SC';margin-bottom:4px;}
+.wchd-num{font-family:'DM Serif Display',serif;font-size:16px;color:#1A1410;}
+.wchd-num.today{background:#2A2118;color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:13px;}
+.wc-row{display:grid;grid-template-columns:44px repeat(7,1fr);border-bottom:1px solid rgba(0,0,0,0.04);min-height:32px;}
+.wc-time{font-size:9px;font-weight:300;color:rgba(42,33,24,0.35);padding:8px 6px 0;text-align:right;font-family:'Noto Sans SC';}
+.wc-cell{border-left:1px solid rgba(0,0,0,0.04);padding:3px;}
+.wcb{border-radius:5px;padding:3px 6px;font-size:9px;font-weight:400;font-family:'Noto Sans SC';line-height:1.4;margin-bottom:2px;}
+.wcb-focus{background:#EAE6F8;color:#4A3E7A;}
+.wcb-busy{background:#FFE8E0;color:#8A3020;}
+.wcb-light{background:#E8F5EE;color:#286045;}
+.wc-legend{display:flex;gap:14px;padding:10px 14px;border-top:1px solid rgba(0,0,0,0.05);}
+.wcl{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:300;color:rgba(42,33,24,0.45);}
+.wcld{width:9px;height:9px;border-radius:2px;}
+.adjust-row{display:flex;gap:10px;}
+.adj-btn{padding:10px 20px;border-radius:40px;border:none;cursor:pointer;font-family:'Noto Sans SC';font-size:12px;font-weight:400;}
+.adj-primary{background:#2A2118;color:#fff;}
+.adj-ghost{background:rgba(0,0,0,0.06);color:rgba(42,33,24,0.6);}
+
+/* ── HISTORY ── */
+.hist-main{background:#F2EFE8;padding:26px 28px;}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.ht-eyebrow{font-family:'DM Serif Display',serif;font-size:13px;font-style:italic;color:rgba(42,33,24,0.45);margin-bottom:4px;}
+.ht-desc{font-size:12px;font-weight:300;color:rgba(42,33,24,0.42);max-width:380px;line-height:1.6;}
+.export-btn{padding:10px 18px;border-radius:40px;border:none;cursor:pointer;background:#5B4E8C;color:#fff;font-family:'Noto Sans SC';font-size:11px;display:flex;align-items:center;gap:7px;}
+.stats-row{display:flex;gap:12px;margin-bottom:16px;}
+.stat-card{flex:1;background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.stat-lbl{font-size:9px;font-weight:500;color:rgba(42,33,24,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.stat-big{font-family:'DM Serif Display',serif;font-size:28px;color:#1A1410;line-height:1;margin-bottom:3px;}
+.stat-chg{font-size:10px;font-weight:400;color:#3A7060;}
+.stat-chg.neg{color:#A03030;}
+.stat-bar{height:3px;background:rgba(0,0,0,0.07);border-radius:3px;margin-top:8px;}
+.stat-bf{height:100%;border-radius:3px;}
+.sfp{background:#5B4E8C;width:65%;}
+.sfo{background:#C87030;width:72%;}
+.sfg{background:#3A7060;width:88%;}
+.chart-row{display:flex;gap:12px;margin-bottom:16px;}
+.chart-card{flex:1;background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.cc-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.cc-title{font-family:'DM Serif Display',serif;font-size:15px;color:#1A1410;}
+.cc-date{font-size:10px;font-weight:300;color:rgba(42,33,24,0.38);background:rgba(0,0,0,0.05);padding:4px 10px;border-radius:20px;}
+.chart{display:flex;align-items:flex-end;gap:9px;height:80px;}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar{width:100%;border-radius:5px 5px 0 0;background:rgba(91,78,140,0.12);}
+.bar.hi{background:#5B4E8C;}
+.bl{font-size:9px;font-weight:300;color:rgba(42,33,24,0.38);}
+.ins-stack{width:220px;display:flex;flex-direction:column;gap:10px;}
+.ins-card{background:#2A2235;border-radius:14px;padding:16px;flex:1;}
+.ins-icon{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:7px;}
+.ins-title{font-family:'DM Serif Display',serif;font-size:14px;color:#fff;margin-bottom:5px;}
+.ins-text{font-size:11px;font-weight:300;color:rgba(255,255,255,0.5);line-height:1.55;}
+.qual-card{background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.qual-grade{width:42px;height:42px;border-radius:50%;border:2px solid #3A7060;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:18px;color:#3A7060;flex-shrink:0;}
+.qual-text{font-size:11px;font-weight:300;color:rgba(42,33,24,0.5);font-style:italic;line-height:1.5;}
+.sess-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sess-title{font-family:'DM Serif Display',serif;font-size:16px;color:#1A1410;}
+.sess-filts{display:flex;gap:7px;}
+.sf{padding:6px 14px;border-radius:20px;border:1px solid rgba(0,0,0,0.1);font-size:11px;font-weight:300;color:rgba(42,33,24,0.5);cursor:pointer;background:#fff;}
+.si{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);padding:14px 18px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.03);}
+.si-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sii-p{background:#EAE6F8;}.sii-b{background:#E0ECFA;}.sii-g{background:#E6F4EE;}
+.si-info{flex:1;}
+.si-name{font-family:'DM Serif Display',serif;font-size:15px;color:#1A1410;margin-bottom:3px;}
+.si-date{font-size:11px;font-weight:300;color:rgba(42,33,24,0.4);}
+.si-tags{display:flex;gap:6px;margin-top:6px;}
+.si-tag{font-size:10px;font-weight:400;padding:2px 9px;border-radius:20px;background:rgba(91,78,140,0.08);color:rgba(42,33,24,0.55);}
+.si-right{text-align:right;}
+.si-dur{font-family:'DM Serif Display',serif;font-size:20px;color:#1A1410;}
+.si-int{font-size:10px;font-weight:400;color:rgba(42,33,24,0.38);text-transform:uppercase;letter-spacing:0.8px;}
+.view-all{width:100%;padding:12px;text-align:center;font-size:12px;font-weight:300;color:rgba(42,33,24,0.4);background:#fff;border-radius:14px;border:1px solid rgba(0,0,0,0.06);cursor:pointer;margin-bottom:4px;}
+
+/* ── SETTINGS ── */
+.sets-main{background:#F2EFE8;padding:28px 32px;}
+.sets-title{font-family:'DM Serif Display',serif;font-size:24px;color:#1A1410;margin-bottom:5px;}
+.sets-sub{font-size:12px;font-weight:300;color:rgba(42,33,24,0.45);margin-bottom:22px;}
+.sets-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.sg{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.06);padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+.sg-title{font-family:'DM Serif Display',serif;font-size:16px;color:#1A1410;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,0.06);}
+.sr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,0.05);}
+.sr:last-child{border-bottom:none;padding-bottom:0;}
+.sr-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sip{background:#EAE6F8;}.sio{background:#F8EEE0;}.sig{background:#E8F4EE;}.sib{background:#E0ECFA;}
+.sr-info{flex:1;}
+.sr-name{font-family:'Noto Serif SC';font-size:13px;font-weight:500;color:#1A1410;margin-bottom:2px;}
+.sr-desc{font-size:11px;font-weight:300;color:rgba(42,33,24,0.42);}
+.tog{width:38px;height:22px;border-radius:11px;flex-shrink:0;cursor:pointer;position:relative;}
+.t-on{background:#5B4E8C;}.t-off{background:rgba(0,0,0,0.14);}
+.tok{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;}
+.t-on .tok{right:3px;}.t-off .tok{left:3px;}
+.chev{color:rgba(42,33,24,0.25);font-size:16px;}
+.ver-txt{text-align:center;font-size:10px;font-weight:300;color:rgba(42,33,24,0.3);padding-top:14px;font-family:'Noto Sans SC';}
+</style>
+</head>
+<body>
+<div class="plbl">SHERMAY FOCUS · 完整窗口 900px · 全部页面</div>
+<div class="psub">含时间线 · 进入专注 · 周计划 · 历史 · 设置</div>
+<div class="stack">
+
+<!-- ══ 今日（含时间线） ══ -->
+<div class="col">
+<div class="clbl">今 日 · 含时间线预览</div>
+<div class="wide">
+  <div class="titlebar"><div class="md mr"></div><div class="md my"></div><div class="md mg"></div><div class="tbn">Shermay Focus</div></div>
+  <div class="layout">
+    <div class="sb">
+      <div class="sb-logo"><div class="sb-logo-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sbn">Shermay Focus</div><div class="sbs">专为你定制</div></div></div>
+      <div class="sb-nav">
+        <div class="sbi on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>今日</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+      <div class="sb-footer"><div class="sb-el">当前精力</div><div class="sb-eb"><div class="sb-ef"></div></div></div>
+    </div>
+    <div class="main">
+      <div class="t-header">
+        <div><div class="th-eyebrow">The Daily Flow</div><div class="th-desc">你的最优日程已就绪，根据今天的精力峰值量身排列。</div></div>
+        <button class="reschedule-btn">重新排</button>
+      </div>
+      <!-- Timeline strip -->
+      <div class="tls-wide">
+        <div class="tls-lbl">今日时间线</div>
+        <div class="tls-bar">
+          <div class="tl-block tlb-focus" style="width:17%;">英语作业</div>
+          <div class="tl-block tlb-free" style="width:2%;"></div>
+          <div class="tl-block tlb-light" style="width:3%;">邮件</div>
+          <div class="tl-block tlb-free" style="width:42%;"></div>
+          <div class="tl-block tlb-out" style="width:9%;">超市</div>
+          <div class="tl-block tlb-free" style="width:2%;"></div>
+          <div class="tl-block tlb-rest" style="width:6%;">健身</div>
+          <div class="tl-block tlb-free" style="width:19%;"></div>
+        </div>
+        <div class="tls-hours"><span class="tls-hr">9</span><span class="tls-hr">11</span><span class="tls-hr">13</span><span class="tls-hr">15</span><span class="tls-hr">17</span><span class="tls-hr">19</span></div>
+        <div class="tls-legend">
+          <div class="tl-li"><div class="tl-dot" style="background:#7B6AAC;"></div>专注任务</div>
+          <div class="tl-li"><div class="tl-dot" style="background:#3A9060;"></div>休息</div>
+          <div class="tl-li"><div class="tl-dot" style="background:#C87030;"></div>轻任务</div>
+          <div class="tl-li"><div class="tl-dot" style="background:#5599AA;"></div>外出</div>
+          <div class="tl-li"><div class="tl-dot" style="background:rgba(42,33,24,0.12);"></div>空闲</div>
+        </div>
+      </div>
+      <!-- Morning Peak -->
+      <div class="tb">
+        <div class="tb-hdr"><div class="tb-time">09:00 — 12:00</div><div class="tb-cat">Morning Peak</div></div>
+        <div class="task-row">
+          <div class="tc-main">
+            <div class="tc-top"><div class="tc-tags"><span class="tag tag-deep">专注</span><span class="tag tag-energy">高精力</span></div><div class="tc-time-lbl">09:00 — 10:30</div></div>
+            <div class="tc-name">英语作业</div>
+            <div class="tc-focus"><div class="fdot dp"></div><span class="flbl lp">峰值专注</span></div>
+            <div class="tc-desc">高认知负荷，需要完全隔离干扰。安排在上午清醒度最高的时段，充分利用认知峰值窗口。</div>
+            <div class="tc-foot"><div class="tc-dur"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="rgba(42,33,24,0.38)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>90 分钟</div><button class="enter-btn">进入专注 →</button></div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" stroke="#5B4E8C" stroke-width="1.6"><path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26C17.81 13.47 19 11.38 19 9c0-3.87-3.13-7-7-7z"/></svg></div>
+            <div class="info-title">专注潜力</div>
+            <div class="info-sub">基于今天 7 小时睡眠，预估专注评分 <strong>92%</strong></div>
+          </div>
+        </div>
+      </div>
+      <!-- Recuperation -->
+      <div class="tb">
+        <div class="tb-hdr"><div class="tb-time">12:00 — 14:00</div><div class="tb-cat">Recuperation</div></div>
+        <div class="task-row">
+          <div class="tc-small" style="flex:1;">
+            <div class="sm-card">
+              <div class="smi-peach sm-icon"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" stroke="#A04820" stroke-width="1.6"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg></div>
+              <div style="flex:1;"><div class="sm-name">午餐 · 放松</div><div class="sm-desc">低认知消耗，适度走动。</div></div>
+              <div class="sm-meta"><div class="sm-dur">45 MIN</div><div class="check check-done"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+            </div>
+          </div>
+          <div class="tc-small" style="flex:1;">
+            <div class="sm-card">
+              <div class="smi-sage sm-icon"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+              <div style="flex:1;"><div class="sm-name">回老师邮件</div><div class="sm-desc">低认知负荷，利用低谷期处理。</div></div>
+              <div class="sm-meta"><div class="sm-dur">20 MIN</div><div class="check check-empty"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Maintenance -->
+      <div class="tb" style="padding-bottom:18px;">
+        <div class="tb-hdr"><div class="tb-time">14:00 — 17:00</div><div class="tb-cat">Maintenance</div></div>
+        <div class="task-row">
+          <div class="tc-main" style="flex:1;">
+            <div class="tc-top"><div class="tc-tags"><span class="tag tag-out">外出</span></div><div class="tc-time-lbl">14:30 — 15:15</div></div>
+            <div class="tc-name">去超市买东西</div>
+            <div class="tc-focus"><div class="fdot dm"></div><span class="flbl lm">中等精力</span></div>
+            <div class="tc-desc">外出换环境有助于重置 ADHD 相关的烦躁感，利用此时段合并外出任务。</div>
+            <div class="tc-foot"><div class="tc-dur"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="rgba(42,33,24,0.38)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>45 分钟</div><button class="enter-btn">进入专注 →</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="logic-wrap">
+        <div class="lc-title">今日排程逻辑</div>
+        <div class="lc-text">采用<b>前置高耗能</b>策略，上午处理最难任务，穿插休息防止透支，轻任务放在午后自然低谷。</div>
+      </div>
+      <div class="action-row"><button class="act-btn">移到明天</button><button class="act-btn">重新排</button></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 计时器（准备专注状态） ══ -->
+<div class="col">
+<div class="clbl">计 时 器 · 先设置后开始</div>
+<div class="wide">
+  <div class="titlebar"><div class="md mr"></div><div class="md my"></div><div class="md mg"></div><div class="tbn">Shermay Focus</div></div>
+  <div class="timer-shell">
+    <div class="timer-left">
+      <div class="t-exit"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>返回今日</div>
+      <div class="t-status">准备专注</div>
+      <div class="t-task-name">英语作业 · 90 分钟</div>
+      <div class="t-digits">90:00</div>
+      <div class="t-quote">"设置好你的专注环境，然后全心投入。"</div>
+    </div>
+    <div class="timer-right">
+      <div class="tr-title">专注环境设置</div>
+      <div class="tr-card">
+        <div class="tr-lbl">背景声音</div>
+        <div class="snd-grid">
+          <div class="snd son"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2"/></svg>咖啡厅</div>
+          <div class="snd soff"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>褐噪音</div>
+          <div class="snd soff"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20"/><path d="M2 12h20"/></svg>街景</div>
+          <div class="snd soff"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>图书馆</div>
+          <div class="snd sempty"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加</div>
+          <div class="snd sempty"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加</div>
+        </div>
+        <button class="slib-btn"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>声音库</button>
+      </div>
+      <div class="tr-card">
+        <div class="vid-hdr">
+          <div class="tr-lbl" style="margin-bottom:0">Study With Me</div>
+          <div class="vid-btns">
+            <button class="vpill vpill-d"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" x2="21" y1="20" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" x2="21" y1="15" y2="21"/></svg>随机</button>
+            <button class="vpill vpill-l"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>更多</button>
+          </div>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="vid vp"><div class="vthumb" style="background:linear-gradient(135deg,#C0A8E0,#9070C0);"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><div style="flex:1;min-width:0;"><div class="vtt">Cafe Study · Ambience</div><div class="vdd">2 小时 14 分钟</div></div><div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.6);flex-shrink:0;"></div></div>
+        <div class="vid vi"><div class="vthumb" style="background:linear-gradient(135deg,#A0B8D8,#7090B8);"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><div style="flex:1;min-width:0;"><div class="vtt">4-Hour Deep Work</div><div class="vdd">4 小时 02 分钟</div></div><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.18)" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg></div>
+        <div class="vid vi" style="margin-bottom:0"><div class="vthumb" style="background:linear-gradient(135deg,#D8B0B8,#B88090);"><div style="width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.9);"></div><div style="font-size:8px;color:rgba(255,255,255,0.9);font-weight:600;margin-left:3px;">LIVE</div></div><div style="flex:1;min-width:0;"><div class="vtt">직방 Study Room</div><div class="vdd vlive">直播中</div></div><svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.18)" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg></div>
+      </div>
+      <button class="start-now">开始专注 <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="#fff" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 计划今天 ══ -->
+<div class="col">
+<div class="clbl">计 划 · 今天</div>
+<div class="wide">
+  <div class="titlebar"><div class="md mr"></div><div class="md my"></div><div class="md mg"></div><div class="tbn">Shermay Focus</div></div>
+  <div class="layout">
+    <div class="sb">
+      <div class="sb-logo"><div class="sb-logo-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sbn">Shermay Focus</div><div class="sbs">专为你定制</div></div></div>
+      <div class="sb-nav">
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>今日</div>
+        <div class="sbi on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+      <div class="sb-footer"><div class="sb-el">当前精力</div><div class="sb-eb"><div class="sb-ef"></div></div></div>
+    </div>
+    <div class="main">
+      <div class="plan-main">
+        <div class="plan-header">
+          <div class="plan-eyebrow">今天有什么要做？</div>
+          <div class="plan-tagline">不用想顺序，直接写出来，AI 帮你安排好一切。</div>
+          <div class="plan-subtabs-wide">
+            <button class="pstw on">今天</button>
+            <button class="pstw off">本周</button>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="plan-left">
+            <div class="plan-card">
+              <div class="pc-hdr"><div class="pc-icon pci-g"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg></div><div><div class="pc-title">任务清单</div><div class="pc-sub">自然语言，AI 自动分类</div></div></div>
+              <textarea class="plan-textarea" placeholder="英语作业（今天要交）、回老师邮件、去超市买东西、健身半小时…&#10;&#10;可以说「作业最重要」或「下午5点前完成」"></textarea>
+            </div>
+            <div class="plan-card" style="padding-bottom:16px;">
+              <div class="pc-hdr"><div class="pc-icon pci-o"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#8A5A18" stroke-width="1.6"><path d="M12 2a7 7 0 0 1 7 7c0 3.07-1.83 5.72-4.5 6.95V18c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-2.05C6.83 14.72 5 12.07 5 9a7 7 0 0 1 7-7z"/></svg></div><div><div class="pc-title">当前精力</div><div class="pc-sub">影响任务排序优先级</div></div></div>
+              <div class="energy-row-wide">
+                <div class="eow off"><div class="ew-lbl">低</div><div class="ew-sub">疲惫</div></div>
+                <div class="eow on"><div class="ew-lbl on">中</div><div class="ew-sub on">正常</div></div>
+                <div class="eow off"><div class="ew-lbl">高</div><div class="ew-sub">充沛</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="plan-right">
+            <div class="plan-card">
+              <div class="pc-hdr"><div class="pc-icon pci-p"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#5040A0" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="pc-title">可用时间</div><div class="pc-sub">定义你的专注窗口</div></div></div>
+              <div class="avail-sess"><div class="as-left"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="rgba(42,33,24,0.4)" stroke-width="1.8"><circle cx="12" cy="5" r="3"/><path d="M6 22v-4a6 6 0 0 1 12 0v4"/></svg>上午时段</div><div class="as-time">09:00 — 12:00</div></div>
+              <div class="avail-sess"><div class="as-left"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="rgba(42,33,24,0.4)" stroke-width="1.8"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>下午时段</div><div class="as-time">14:00 — 17:00</div></div>
+              <div class="avail-add"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加时段</div>
+            </div>
+            <div class="quote-card"><div class="qt">"专注，是知道什么该忽略的艺术。"</div></div>
+          </div>
+        </div>
+        <div class="plan-go-wrap"><button class="plan-go">帮我排 <svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 周计划 ══ -->
+<div class="col">
+<div class="clbl">计 划 · 本周视图</div>
+<div class="wide">
+  <div class="titlebar"><div class="md mr"></div><div class="md my"></div><div class="md mg"></div><div class="tbn">Shermay Focus</div></div>
+  <div class="layout">
+    <div class="sb">
+      <div class="sb-logo"><div class="sb-logo-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sbn">Shermay Focus</div><div class="sbs">专为你定制</div></div></div>
+      <div class="sb-nav">
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>今日</div>
+        <div class="sbi on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+      <div class="sb-footer"><div class="sb-el">当前精力</div><div class="sb-eb"><div class="sb-ef"></div></div></div>
+    </div>
+    <div class="main">
+      <div class="week-main">
+        <div class="plan-header">
+          <div class="plan-eyebrow">本周有什么安排？</div>
+          <div class="plan-tagline">先告诉 AI 固定事项，再填入学习时间，一眼看清整周安排。</div>
+          <div class="plan-subtabs-wide">
+            <button class="pstw off">今天</button>
+            <button class="pstw on">本周</button>
+          </div>
+        </div>
+        <div class="week-intro-wide">
+          <div class="wi-card">
+            <div class="wi-title">本周固定事项</div>
+            <div class="wi-sub">告诉 AI 这周哪些时间不能学习，如聚餐、健身、家庭活动等</div>
+            <div class="wi-input">周二晚上 7 点聚餐、周四下午健身 2 小时、周六全天家庭活动、周日上午睡懒觉…</div>
+            <button class="wi-btn-wide">生成本周总览 →</button>
+          </div>
+        </div>
+        <div class="week-body">
+          <div class="wc-card">
+            <div class="wc-hdr-row">
+              <div class="wch-empty"></div>
+              <div class="wch-day"><div class="wchd-name">周一</div><div class="wchd-num today">27</div></div>
+              <div class="wch-day"><div class="wchd-name">周二</div><div class="wchd-num">28</div></div>
+              <div class="wch-day"><div class="wchd-name">周三</div><div class="wchd-num">29</div></div>
+              <div class="wch-day"><div class="wchd-name">周四</div><div class="wchd-num">30</div></div>
+              <div class="wch-day"><div class="wchd-name">周五</div><div class="wchd-num">31</div></div>
+              <div class="wch-day"><div class="wchd-name">周六</div><div class="wchd-num">1</div></div>
+              <div class="wch-day"><div class="wchd-name">周日</div><div class="wchd-num">2</div></div>
+            </div>
+            <div class="wc-row">
+              <div class="wc-time">9am</div>
+              <div class="wc-cell"><div class="wcb wcb-focus">英语作业</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">PTE 练习</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">Database</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">英语作业</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">PTE 练习</div></div>
+              <div class="wc-cell"><div class="wcb wcb-busy">家庭活动</div></div>
+              <div class="wc-cell"><div class="wcb wcb-busy">睡懒觉</div></div>
+            </div>
+            <div class="wc-row">
+              <div class="wc-time">11am</div>
+              <div class="wc-cell"><div class="wcb wcb-focus">Database</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">Database</div></div>
+              <div class="wc-cell"><div class="wcb wcb-light">回邮件</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">PTE 练习</div></div>
+              <div class="wc-cell"><div class="wcb wcb-light">整理笔记</div></div>
+              <div class="wc-cell"><div class="wcb wcb-busy">家庭活动</div></div>
+              <div class="wc-cell"></div>
+            </div>
+            <div class="wc-row">
+              <div class="wc-time">2pm</div>
+              <div class="wc-cell"></div>
+              <div class="wc-cell"></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">英语作业</div></div>
+              <div class="wc-cell"><div class="wcb wcb-busy">健身</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">Database</div></div>
+              <div class="wc-cell"><div class="wcb wcb-busy">家庭活动</div></div>
+              <div class="wc-cell"><div class="wcb wcb-focus">自由学习</div></div>
+            </div>
+            <div class="wc-row">
+              <div class="wc-time">5pm</div>
+              <div class="wc-cell"><div class="wcb wcb-light">健身</div></div>
+              <div class="wc-cell"><div class="wcb wcb-busy">聚餐</div></div>
+              <div class="wc-cell"></div>
+              <div class="wc-cell"></div>
+              <div class="wc-cell"></div>
+              <div class="wc-cell"></div>
+              <div class="wc-cell"></div>
+            </div>
+            <div class="wc-legend">
+              <div class="wcl"><div class="wcld" style="background:#EAE6F8;"></div>学习时间</div>
+              <div class="wcl"><div class="wcld" style="background:#FFE8E0;"></div>固定事项</div>
+              <div class="wcl"><div class="wcld" style="background:#E8F5EE;"></div>轻任务</div>
+              <div class="wcl"><div class="wcld" style="background:#F8F5EE;border:1px solid rgba(0,0,0,0.08);"></div>空闲</div>
+            </div>
+          </div>
+          <div class="adjust-row">
+            <button class="adj-btn adj-primary">调整学习安排</button>
+            <button class="adj-btn adj-ghost">导出本周计划</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 历史 ══ -->
+<div class="col">
+<div class="clbl">历 史</div>
+<div class="wide">
+  <div class="titlebar"><div class="md mr"></div><div class="md my"></div><div class="md mg"></div><div class="tbn">Shermay Focus</div></div>
+  <div class="layout">
+    <div class="sb">
+      <div class="sb-logo"><div class="sb-logo-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sbn">Shermay Focus</div><div class="sbs">专为你定制</div></div></div>
+      <div class="sb-nav">
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>今日</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="sbi on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+      <div class="sb-footer"><div class="sb-el">当前精力</div><div class="sb-eb"><div class="sb-ef"></div></div></div>
+    </div>
+    <div class="main">
+      <div class="hist-main">
+        <div class="hist-top"><div><div class="ht-eyebrow">Your Journey</div><div class="ht-desc">过去七天你的专注节律与认知产出的精华回顾。</div></div><button class="export-btn"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>导出报告</button></div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-lbl">本周专注时长</div><div class="stat-big">24.5h</div><div class="stat-chg">+15% vs 上周</div><div class="stat-bar"><div class="stat-bf sfp"></div></div></div>
+          <div class="stat-card"><div class="stat-lbl">深度专注次数</div><div class="stat-big">18</div><div class="stat-chg">连续峰值 5 天</div><div class="stat-bar"><div class="stat-bf sfo"></div></div></div>
+          <div class="stat-card"><div class="stat-lbl">专注效率</div><div class="stat-big">92%</div><div class="stat-chg neg">-1% vs 上周</div><div class="stat-bar"><div class="stat-bf sfg"></div></div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <div class="cc-hdr"><div class="cc-title">每周专注分布</div><div class="cc-date">10月23日 — 29日</div></div>
+            <div class="chart">
+              <div class="bw"><div class="bar" style="height:32px;"></div><div class="bl">一</div></div>
+              <div class="bw"><div class="bar" style="height:48px;"></div><div class="bl">二</div></div>
+              <div class="bw"><div class="bar" style="height:26px;"></div><div class="bl">三</div></div>
+              <div class="bw"><div class="bar hi" style="height:70px;"></div><div class="bl">四</div></div>
+              <div class="bw"><div class="bar" style="height:44px;"></div><div class="bl">五</div></div>
+              <div class="bw"><div class="bar" style="height:20px;"></div><div class="bl">六</div></div>
+              <div class="bw"><div class="bar" style="height:14px;"></div><div class="bl">日</div></div>
+            </div>
+          </div>
+          <div class="ins-stack">
+            <div class="ins-card"><div class="ins-icon"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="rgba(200,180,255,0.7)" stroke-width="1.6"><path d="M2 20h20M6 20V10M12 20V4M18 20v-8"/></svg></div><div class="ins-title">Morning Alchemist</div><div class="ins-text">你在 8:00–10:30 AM 进入专注状态的概率比平均高 40%。</div></div>
+            <div class="qual-card"><div class="qual-grade">A+</div><div class="qual-text">"今天的专注稳定性格外出色。"</div></div>
+          </div>
+        </div>
+        <div class="sess-hdr"><div class="sess-title">历史记录</div><div class="sess-filts"><button class="sf">筛选</button><button class="sf">最新优先</button></div></div>
+        <div class="si"><div class="si-icon sii-p"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#5B4E8C" stroke-width="1.6"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div class="si-info"><div class="si-name">英语作业</div><div class="si-date">今天 · 09:00 AM — 10:30 AM</div><div class="si-tags"><span class="si-tag">专注</span><span class="si-tag">学习</span></div></div><div class="si-right"><div class="si-dur">1h 30m</div><div class="si-int">深度专注</div></div></div>
+        <div class="si"><div class="si-icon sii-b"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#184A6A" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="si-info"><div class="si-name">Database 复习</div><div class="si-date">昨天 · 02:00 PM — 02:45 PM</div><div class="si-tags"><span class="si-tag">学习</span><span class="si-tag">技术</span></div></div><div class="si-right"><div class="si-dur">45m</div><div class="si-int">中等专注</div></div></div>
+        <div class="si"><div class="si-icon sii-g"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="si-info"><div class="si-name">PTE 阅读练习</div><div class="si-date">昨天 · 11:30 AM — 12:30 PM</div><div class="si-tags"><span class="si-tag">PTE</span><span class="si-tag">备考</span></div></div><div class="si-right"><div class="si-dur">1h</div><div class="si-int">纯粹专注</div></div></div>
+        <button class="view-all">查看全部记录</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 设置 ══ -->
+<div class="col">
+<div class="clbl">设 置</div>
+<div class="wide">
+  <div class="titlebar"><div class="md mr"></div><div class="md my"></div><div class="md mg"></div><div class="tbn">Shermay Focus</div></div>
+  <div class="layout">
+    <div class="sb">
+      <div class="sb-logo"><div class="sb-logo-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="sbn">Shermay Focus</div><div class="sbs">专为你定制</div></div></div>
+      <div class="sb-nav">
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>今日</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>计划</div>
+        <div class="sbi"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>历史</div>
+        <div class="sbi on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>设置</div>
+      </div>
+      <div class="sb-footer"><div class="sb-el">当前精力</div><div class="sb-eb"><div class="sb-ef"></div></div></div>
+    </div>
+    <div class="main">
+      <div class="sets-main">
+        <div class="sets-title">设置</div>
+        <div class="sets-sub">个性化你的 Shermay Focus 使用体验</div>
+        <div class="sets-grid">
+          <div class="sg"><div class="sg-title">专注模式</div>
+            <div class="sr"><div class="sr-icon sip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#5B4E8C" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="3"/></svg></div><div class="sr-info"><div class="sr-name">自动勿扰</div><div class="sr-desc">专注开始时自动开启 DND</div></div><div class="tog t-on"><div class="tok"></div></div></div>
+            <div class="sr"><div class="sr-icon sio"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="sr-info"><div class="sr-name">专注时长</div><div class="sr-desc">45 分钟专注 / 15 分钟休息</div></div><span class="chev">›</span></div>
+            <div class="sr"><div class="sr-icon sig"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="sr-info"><div class="sr-name">时间盲区提醒</div><div class="sr-desc">每 30 分钟提醒时间在流逝</div></div><div class="tog t-on"><div class="tok"></div></div></div>
+          </div>
+          <div class="sg"><div class="sg-title">声音与视频</div>
+            <div class="sr"><div class="sr-icon sip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#5B4E8C" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div class="sr-info"><div class="sr-name">背景声音库</div><div class="sr-desc">咖啡厅、褐噪音、街景、图书馆</div></div><span class="chev">›</span></div>
+            <div class="sr"><div class="sr-icon sio"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#C87030" stroke="none"/></svg></div><div class="sr-info"><div class="sr-name">YouTube 收藏夹</div><div class="sr-desc">已连接 Google 账号</div></div><div class="tog t-on"><div class="tok"></div></div></div>
+          </div>
+          <div class="sg"><div class="sg-title">AI 设置</div>
+            <div class="sr"><div class="sr-icon sio"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="sr-info"><div class="sr-name">Anthropic API Key</div><div class="sr-desc">sk-ant-···已配置</div></div><span class="chev">›</span></div>
+            <div class="sr"><div class="sr-icon sip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#5B4E8C" stroke-width="1.6"><path d="M12 2a7 7 0 0 1 7 7c0 3.07-1.83 5.72-4.5 6.95V18c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-2.05C6.83 14.72 5 12.07 5 9a7 7 0 0 1 7-7z"/></svg></div><div class="sr-info"><div class="sr-name">AI 排程逻辑</div><div class="sr-desc">前置高耗能 · ADHD 优化模式</div></div><span class="chev">›</span></div>
+          </div>
+          <div class="sg"><div class="sg-title">外观</div>
+            <div class="sr"><div class="sr-icon sib"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#184A6A" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/></svg></div><div class="sr-info"><div class="sr-name">配色主题</div><div class="sr-desc">暖米色（当前）</div></div><span class="chev">›</span></div>
+            <div class="sr"><div class="sr-icon sig"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg></div><div class="sr-info"><div class="sr-name">字体大小</div><div class="sr-desc">标准</div></div><span class="chev">›</span></div>
+            <div class="sr"><div class="sr-icon sip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#5B4E8C" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="sr-info"><div class="sr-name">默认窗口尺寸</div><div class="sr-desc">完整窗口 / 菜单栏弹窗</div></div><span class="chev">›</span></div>
+          </div>
+        </div>
+        <div class="ver-txt">Shermay Focus v1.0 · 专为你定制</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+</body>
+</html>

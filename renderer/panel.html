@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shermay Focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@200;300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { width:380px; height:680px; overflow:hidden; background:transparent;
+      font-family:'Noto Sans SC','PingFang SC',sans-serif; }
+    button { font:inherit; border:0; background:none; cursor:pointer; color:inherit; }
+    svg.ic { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+    /* ── Panel shell ── */
+    .panel {
+      width:380px; height:680px;
+      background:rgba(248,246,254,0.97);
+      border-radius:14px; overflow:hidden;
+      display:flex; flex-direction:column;
+      box-shadow:0 28px 70px rgba(0,0,0,0.5), 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      padding:13px 18px; background:rgba(248,246,254,0.98);
+      border-bottom:1px solid rgba(100,80,180,0.08);
+      display:flex; justify-content:space-between; align-items:center;
+      flex-shrink:0; -webkit-app-region:drag;
+    }
+    .app-name { font-family:'DM Serif Display',serif; font-size:16px; color:#1C1438;
+      -webkit-app-region:no-drag; }
+    .tab-row { display:flex; gap:2px; -webkit-app-region:no-drag; }
+    .tab-pill { padding:5px 14px; border-radius:20px; font-family:'Noto Sans SC';
+      font-size:11px; font-weight:300; cursor:pointer; border:none; transition:all 0.15s; }
+    .tab-pill.on  { background:#3C2E78; color:#fff; font-weight:400; }
+    .tab-pill.off { background:transparent; color:rgba(60,46,120,0.4); }
+
+    /* ── Tab layout ── */
+    .tab-content { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+    .tab-page { display:none; flex-direction:column; height:100%; overflow:hidden; }
+    .tab-page.active { display:flex; flex:1; min-height:0; }
+
+    /* plan page should always fill full height */
+    #tab-plan { background:linear-gradient(160deg,#D6CDEB 0%,#C4BCDE 45%,#CEC7E8 100%); }
+    #plan-form-view { flex:1; min-height:0; display:flex; overflow-y:auto; background:inherit; }
+    #plan-result-view { flex:1; min-height:0; display:flex; overflow:hidden; flex-direction:column; }
+
+    /* ── PLAN TAB: aurora form ── */
+    .plan-bg {
+      position:relative; overflow:hidden; background:transparent;
+      padding:22px 20px 18px;
+      flex:1; min-height:100%;
+      display:flex; flex-direction:column;
+    }
+    .plan-bg::before { content:''; position:absolute; width:280px; height:280px;
+      top:-70px; left:-60px;
+      background:radial-gradient(ellipse,rgba(130,90,255,0.42) 0%,transparent 65%);
+      border-radius:50%; filter:blur(48px); pointer-events:none; }
+    .plan-bg::after  { content:''; position:absolute; width:240px; height:240px;
+      top:50px; right:-50px;
+      background:radial-gradient(ellipse,rgba(60,200,255,0.28) 0%,transparent 65%);
+      border-radius:50%; filter:blur(48px); pointer-events:none; }
+    .pb2 { position:absolute; width:200px; height:200px; bottom:60px; left:10px;
+      background:radial-gradient(ellipse,rgba(220,80,190,0.22) 0%,transparent 65%);
+      border-radius:50%; filter:blur(44px); pointer-events:none; }
+    .pb3 { position:absolute; width:160px; height:160px; bottom:10px; right:20px;
+      background:radial-gradient(ellipse,rgba(40,220,180,0.18) 0%,transparent 65%);
+      border-radius:50%; filter:blur(38px); pointer-events:none; }
+    .plan-c { position:relative; z-index:1; flex:1; min-height:100%; display:flex; flex-direction:column; }
+    .plan-title { font-family:'DM Serif Display',serif; font-size:26px; color:#1C1440;
+      line-height:1.2; margin-bottom:5px; }
+    .plan-sub { font-size:12px; font-weight:300; color:rgba(40,28,90,0.52); margin-bottom:18px; }
+    .plan-lbl { font-size:12px; font-weight:500; letter-spacing:0.8px; text-transform:none;
+      color:rgba(40,28,90,0.38); margin-bottom:7px; font-family:'Noto Sans SC'; display:block; }
+    .plan-group { margin-bottom:18px; }
+    .plan-group.compact { margin-bottom:12px; }
+    .plan-field { background:rgba(255,255,255,0.48); backdrop-filter:blur(14px);
+      border-radius:14px; border:1px solid rgba(255,255,255,0.75);
+      padding:14px 16px; margin-bottom:0; }
+    .pf-textarea { width:100%; background:transparent; border:none; outline:none;
+      font-family:'DM Serif Display',serif; font-size:15px; color:#1C1440;
+      line-height:1.65; min-height:68px; resize:none; }
+    .pf-textarea::placeholder { color:rgba(40,28,90,0.35); }
+    .pf-input { width:100%; background:transparent; border:none; outline:none;
+      font-family:'DM Serif Display',serif; font-size:15px; color:rgba(40,28,90,0.7); }
+    .pf-input::placeholder { color:rgba(40,28,90,0.35); }
+    .pf-timearea {
+      width:100%; min-height:46px; resize:none; border:none; outline:none; background:transparent;
+      font-family:'DM Serif Display',serif; font-size:15px; line-height:1.55; color:rgba(40,28,90,0.72);
+    }
+    .pf-timearea::placeholder { color:rgba(40,28,90,0.35); }
+    .energy-row { display:flex; gap:7px; margin-bottom:24px; }
+    .eopt { flex:1; padding:10px 8px; border-radius:13px; text-align:center; cursor:pointer;
+      background:rgba(255,255,255,0.3); border:1px solid rgba(255,255,255,0.5); transition:all 0.15s; }
+    .eopt.on { background:rgba(255,255,255,0.72); border-color:rgba(255,255,255,0.95); }
+    .e-lbl { font-size:12px; font-weight:300; color:rgba(40,28,90,0.38); font-family:'Noto Sans SC'; }
+    .e-lbl.on { color:#3C2E78; font-weight:500; }
+    .e-sub { font-size:10px; color:rgba(40,28,90,0.28); margin-top:2px; font-family:'Noto Sans SC'; }
+    .e-sub.on { color:rgba(60,46,120,0.52); }
+    .plan-btn { width:100%; padding:14px; border-radius:40px; border:none; cursor:pointer;
+      background:linear-gradient(135deg,#6A42C0,#4A2E98); color:#fff;
+      font-family:'DM Serif Display',serif; font-size:15px; letter-spacing:2px;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      box-shadow:0 5px 22px rgba(80,48,160,0.35); margin-top:auto; }
+    .plan-btn:disabled { opacity:0.6; cursor:not-allowed; }
+
+    /* ── PLAN TAB: result ── */
+    .plan-result { flex:1; overflow-y:auto; padding:14px 16px;
+      display:flex; flex-direction:column; gap:9px; background:#F5F3FF; }
+    .tl-bar { height:6px; border-radius:3px; display:flex; gap:2px; overflow:hidden; }
+    .tl-seg { height:100%; border-radius:2px; min-width:4px; }
+    .tl-focus { background:#7055CC; } .tl-rest { background:#60B882; } .tl-light { background:#C87830; }
+    .tc { background:#fff; border-radius:14px; padding:14px 16px;
+      border:1px solid rgba(100,80,180,0.08); }
+    .tc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+    .tc-badge { font-size:10px; font-weight:500; padding:3px 10px; border-radius:20px; font-family:'Noto Sans SC'; }
+    .bd-deep  { background:rgba(170,148,232,0.18); color:#5040A0; }
+    .bd-rest  { background:rgba(148,210,170,0.25); color:#286045; }
+    .bd-light { background:rgba(240,196,164,0.3);  color:#8A4820; }
+    .tc-name  { font-family:'DM Serif Display',serif; font-size:17px; color:#1C1438; margin-bottom:3px; }
+    .tc-desc  { font-size:11px; font-weight:300; color:rgba(30,20,60,0.52); line-height:1.55; margin-bottom:10px; }
+    .tc-footer { display:flex; justify-content:space-between; align-items:flex-end; }
+    .tc-time-stack { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+    .tc-slot { font-size:11px; font-weight:500; color:rgba(91,78,140,0.95); letter-spacing:0.02em; font-variant-numeric:tabular-nums; }
+    .tc-time  { display:flex; align-items:center; gap:4px; font-size:11px; font-weight:300; color:rgba(30,20,60,0.4); }
+    .tc-btn   { padding:7px 16px; border-radius:40px; border:none; cursor:pointer;
+      font-family:'Noto Sans SC'; font-size:11px; font-weight:400; }
+    .btn-dark { background:#3C2E78; color:#fff; }
+    .btn-done { background:rgba(100,80,180,0.12); color:rgba(60,46,120,0.5); cursor:default; }
+    .tc-done  { opacity:0.78; }
+    .action-row { display:flex; gap:8px; padding:4px 0 6px; }
+    .act-btn { flex:1; padding:9px; border-radius:40px; border:none; cursor:pointer;
+      font-family:'Noto Sans SC'; font-size:11px; font-weight:300;
+      background:rgba(100,80,180,0.08); color:#3C2E78; }
+
+    /* ── TIMER TAB ── */
+    .timer-bg {
+      background:linear-gradient(155deg,#DDD6F0 0%,#C8C0E6 45%,#D0CCEC 100%);
+      padding:22px 20px 18px; flex-shrink:0;
+    }
+    .session-pill { display:inline-flex; align-items:center; gap:7px;
+      background:rgba(255,255,255,0.45); border-radius:40px; padding:6px 15px;
+      border:1px solid rgba(255,255,255,0.7); font-size:11px; font-weight:400;
+      letter-spacing:1px; color:#3C2E78; text-transform:uppercase;
+      font-family:'Noto Sans SC'; margin-bottom:12px; }
+    .sdot { width:6px; height:6px; border-radius:50%; background:#7055CC; }
+    .sdot.idle { background:rgba(100,80,180,0.3); }
+    .timer-task { font-family:'DM Serif Display',serif; font-size:13px;
+      font-style:italic; color:rgba(40,30,80,0.52); margin-bottom:6px; }
+    .timer-num { font-family:'DM Serif Display',serif; font-size:60px;
+      color:#221848; letter-spacing:-3px; line-height:1; margin-bottom:18px; }
+    .timer-ctrls { display:flex; align-items:center; gap:10px; }
+    .ctrl-circle { width:44px; height:44px; border-radius:50%; cursor:pointer;
+      background:rgba(255,255,255,0.55); border:1px solid rgba(255,255,255,0.8);
+      display:flex; align-items:center; justify-content:center; }
+    .ctrl-pill { padding:11px 20px; border-radius:40px; cursor:pointer;
+      background:#3C2E78; color:#fff; font-family:'DM Serif Display',serif;
+      font-size:14px; letter-spacing:1px;
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:48px; min-height:44px; border:none; }
+    .ctrl-pill .ic-timer-ctrl { display:block; flex-shrink:0; }
+    .ctrl-pill.ghost { background:rgba(255,255,255,0.55); color:#3C2E78;
+      border:1px solid rgba(255,255,255,0.8); }
+    .ready-hint { font-size:11px; font-weight:300; color:rgba(40,30,80,0.45);
+      font-family:'Noto Sans SC'; margin-top:12px; }
+    .panel-section { flex:1; overflow-y:auto; padding:13px 16px 14px; background:#F5F3FF; }
+    .sec-card { background:#fff; border-radius:14px; padding:13px 15px;
+      border:1px solid rgba(100,80,180,0.07); margin-bottom:9px; }
+    .sec-card:last-child { margin-bottom:0; }
+    .sec-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:11px; }
+    .sec-label { font-size:10px; font-weight:400; letter-spacing:1.5px; text-transform:uppercase;
+      color:rgba(60,46,120,0.42); font-family:'Noto Sans SC'; }
+    .sec-btns { display:flex; gap:6px; }
+    .pbtn { display:flex; align-items:center; gap:4px; padding:5px 11px; border-radius:20px;
+      border:none; cursor:pointer; font-family:'Noto Sans SC'; font-size:10px; font-weight:400; }
+    .pdark  { background:#3C2E78; color:#fff; }
+    .plight { background:rgba(100,80,180,0.08); color:rgba(60,46,120,0.5); font-weight:300; }
+    .sound-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:stretch; }
+    .snd { display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:6px; padding:10px 6px; border-radius:11px; font-size:10px; font-weight:300;
+      font-family:'Noto Sans SC'; cursor:pointer; transition:all 0.15s;
+      min-height:86px; width:100%; min-width:0; box-sizing:border-box; text-align:center; }
+    .snd-title { display:block; width:100%; max-width:100%; min-width:0; line-height:1.25;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .son    { background:#3C2E78; color:#fff; }
+    .soff   { background:rgba(100,80,180,0.06); color:rgba(60,46,120,0.52); }
+    .sempty { background:transparent; color:rgba(100,80,180,0.28);
+      border:1.5px dashed rgba(100,80,180,0.16); }
+    .vid { display:flex; gap:11px; align-items:center; padding:10px 11px;
+      border-radius:12px; cursor:pointer; margin-bottom:6px; transition:background 0.15s; }
+    .vid:last-child { margin-bottom:0; }
+    .vid.vplay { background:#3C2E78; }
+    .vid.vidle { background:rgba(100,80,180,0.06); }
+    .vid-thumb { width:52px; height:34px; border-radius:7px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; }
+    .vid-ttl { font-family:'Noto Serif SC'; font-size:12px; font-weight:500;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:4px; }
+    .vid-dur { font-size:10px; font-weight:300; }
+    .live-txt { color:#E05050 !important; }
+    #swm-list {
+      max-height:200px;
+      overflow-y:auto;
+      overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;
+      padding-right:2px;
+      padding-bottom:16px;
+      min-height:0;
+      scrollbar-width:thin;
+      scrollbar-color:rgba(100,80,180,0.45) transparent;
+    }
+    #swm-list::-webkit-scrollbar{width:5px;}
+    #swm-list::-webkit-scrollbar-track{background:transparent;}
+    #swm-list::-webkit-scrollbar-thumb{
+      background:rgba(100,80,180,0.28);
+      border-radius:999px;
+      border:2px solid transparent;
+      background-clip:padding-box;
+    }
+    #swm-list::-webkit-scrollbar-thumb:hover{background:rgba(100,80,180,0.45);}
+    .panel-snd-vol { display:flex; align-items:center; gap:10px; margin-top:10px; padding-top:10px;
+      border-top:1px solid rgba(100,80,180,0.12); }
+    .panel-snd-vol-lbl { font-size:10px; font-weight:400; color:rgba(60,46,120,0.42); flex-shrink:0; }
+    #panel-sound-volume { flex:1; min-width:0; height:4px; accent-color:#5B4E8C; cursor:pointer; }
+    .panel-snd-vol-pct { font-size:10px; color:rgba(60,46,120,0.45); width:36px; text-align:right; flex-shrink:0; font-variant-numeric:tabular-nums; }
+    .vid.vplay .vid-ttl { color:#fff; } .vid.vplay .vid-dur { color:rgba(255,255,255,0.48); }
+    .vid.vidle .vid-ttl { color:#1C1438; } .vid.vidle .vid-dur { color:rgba(60,46,120,0.4); }
+
+    /* ── HISTORY TAB ── */
+    .hist-hero { background:linear-gradient(155deg,#E8E0F8 0%,#D8D0F0 100%);
+      padding:20px 20px 18px; flex-shrink:0; }
+    .hist-week { font-size:10px; font-weight:400; color:rgba(60,46,120,0.45);
+      letter-spacing:1px; text-transform:uppercase; font-family:'Noto Sans SC'; margin-bottom:10px; }
+    .hist-summary { display:flex; justify-content:space-between; align-items:flex-end; }
+    .hist-big { font-family:'DM Serif Display',serif; font-size:36px; color:#1C1438; line-height:1; }
+    .hist-label { font-size:11px; font-weight:300; color:rgba(40,28,90,0.45); margin-top:3px; }
+    .hist-sub-right { text-align:right; }
+    .hist-sub-big { font-family:'DM Serif Display',serif; font-size:20px; color:#3C2E78; }
+    .hist-sub-lbl  { font-size:10px; font-weight:300; color:rgba(60,46,120,0.45); }
+    .chart { display:flex; align-items:flex-end; gap:6px; height:52px; margin:14px 0 4px; }
+    .bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .bar { width:100%; border-radius:4px 4px 0 0; background:rgba(100,80,180,0.18); }
+    .bar.active { background:#6A42C0; }
+    .bar-lbl { font-size:9px; font-weight:300; color:rgba(60,46,120,0.4); font-family:'Noto Sans SC'; }
+    .hist-body { flex:1; overflow-y:auto; background:#F5F3FF; padding-bottom:16px; }
+    .sessions-hdr { display:flex; justify-content:space-between; align-items:center; padding:14px 16px 8px; }
+    .sessions-title { font-family:'DM Serif Display',serif; font-size:18px; color:#1C1438; }
+    .session-item { margin:0 16px 8px; background:#fff; border-radius:14px;
+      padding:13px 15px; border:1px solid rgba(100,80,180,0.07); }
+    .si-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px; }
+    .si-cat { font-size:9px; font-weight:500; letter-spacing:1px; text-transform:uppercase;
+      color:rgba(100,80,180,0.5); font-family:'Noto Sans SC'; }
+    .si-name { font-family:'DM Serif Display',serif; font-size:15px; color:#1C1438; margin-bottom:3px; }
+    .si-date { font-size:11px; font-weight:300; color:rgba(60,46,120,0.4); margin-bottom:8px; }
+    .si-footer { display:flex; justify-content:space-between; align-items:center; }
+    .si-dur { display:flex; align-items:center; gap:4px; font-size:11px;
+      font-weight:300; color:rgba(60,46,120,0.45); }
+    .si-type { font-size:10px; font-weight:400; padding:2px 9px; border-radius:20px; font-family:'Noto Sans SC'; }
+    .st-deep { background:rgba(100,80,180,0.1); color:#5040A0; }
+    .st-flow { background:rgba(60,160,120,0.12); color:#286045; }
+    .hist-empty { padding:40px 20px; text-align:center; }
+    .hist-empty-main { font-family:'DM Serif Display',serif; font-size:16px; color:rgba(60,46,120,0.5); }
+    .hist-empty-sub  { font-size:12px; font-weight:300; color:rgba(60,46,120,0.35);
+      margin-top:6px; font-family:'Noto Sans SC'; }
+
+    /* ── SETTINGS TAB ── */
+    .settings-body { flex:1; overflow-y:auto; background:#F5F3FF; padding-bottom:16px; }
+    .settings-section { padding:16px 16px 0; }
+    .settings-group-title { font-family:'DM Serif Display',serif; font-size:18px; color:#1C1438; margin-bottom:10px; }
+    .settings-card { background:#fff; border-radius:14px; overflow:hidden;
+      border:1px solid rgba(100,80,180,0.07); margin-bottom:14px; }
+    .setting-row { display:flex; align-items:center; gap:12px; padding:13px 15px;
+      border-bottom:1px solid rgba(100,80,180,0.06); cursor:pointer; }
+    .setting-row:last-child { border-bottom:none; }
+    .setting-icon { width:34px; height:34px; border-radius:9px;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .si-purple { background:#EAE6FF; } .si-orange { background:#FFF0E0; }
+    .si-green  { background:#E6F5EE; } .si-blue { background:#E8F0FF; }
+    .setting-info { flex:1; min-width:0; }
+    .setting-name { font-family:'Noto Serif SC'; font-size:13px; font-weight:500; color:#1C1438; margin-bottom:2px; }
+    .setting-desc { font-size:11px; font-weight:300; color:rgba(60,46,120,0.42); }
+    .toggle { width:38px; height:22px; border-radius:11px; flex-shrink:0; position:relative; cursor:pointer; transition:background 0.2s; }
+    .t-on  { background:#3C2E78; } .t-off { background:rgba(100,80,180,0.2); }
+    .t-knob { position:absolute; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:all 0.2s; }
+    .t-on  .t-knob { right:3px; left:auto; } .t-off .t-knob { left:3px; right:auto; }
+    .api-input { width:100%; background:transparent; border:none; outline:none;
+      font-family:'Noto Sans SC'; font-size:12px; color:#1C1438; cursor:text; }
+    .api-input::placeholder { color:rgba(60,46,120,0.35); }
+    .chevron { color:rgba(100,80,180,0.3); font-size:14px; }
+    .setting-action-btn {
+      flex-shrink:0; border:none; border-radius:999px; padding:6px 12px;
+      background:rgba(100,80,180,0.1); color:#3C2E78; font-size:11px;
+      font-family:'Noto Sans SC'; cursor:pointer;
+    }
+    .ver-footer { padding:10px 16px 18px; text-align:center; font-size:10px;
+      font-weight:200; color:rgba(60,46,120,0.3); font-family:'Noto Sans SC'; }
+  </style>
+</head>
+<body>
+<div class="panel">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tab-pill on"  data-tab="plan">Plan</button>
+      <button class="tab-pill off" data-tab="timer">Focus</button>
+      <button class="tab-pill off" data-tab="history">History</button>
+      <button class="tab-pill off" data-tab="settings">Settings</button>
+    </div>
+  </div>
+
+  <div class="tab-content">
+
+    <!-- ══ PLAN TAB ══ -->
+    <div class="tab-page active" id="tab-plan">
+      <!-- Input form -->
+      <div id="plan-form-view">
+        <div class="plan-bg">
+          <div class="pb2"></div><div class="pb3"></div>
+          <div class="plan-c">
+            <div class="plan-title">What would you like to do today?</div>
+            <div class="plan-sub">List your tasks in any order</div>
+            <div class="plan-group">
+              <span class="plan-lbl">Task list</span>
+              <div class="plan-field">
+                <textarea class="pf-textarea" id="plan-tasks"
+                  placeholder="English homework, reply to emails, buy groceries, exercise for 30 minutes…"></textarea>
+              </div>
+            </div>
+            <div class="plan-group">
+              <span class="plan-lbl">Available time</span>
+              <div class="plan-field">
+                <textarea class="pf-timearea" id="plan-time" rows="2"
+                  placeholder="9 am to noon, then after 2 pm"></textarea>
+              </div>
+            </div>
+            <div class="plan-group compact">
+              <span class="plan-lbl">Energy level</span>
+              <div class="energy-row" id="energy-row">
+                <div class="eopt" data-e="low">
+                  <div class="e-lbl">Low</div><div class="e-sub">Tired</div>
+                </div>
+                <div class="eopt on" data-e="mid">
+                  <div class="e-lbl on">Medium</div><div class="e-sub on">Steady</div>
+                </div>
+                <div class="eopt" data-e="high">
+                  <div class="e-lbl">High</div><div class="e-sub">Energized</div>
+                </div>
+              </div>
+            </div>
+            <button class="plan-btn" id="plan-go-btn">Plan my day
+              <svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Result view -->
+      <div id="plan-result-view" style="display:none;">
+        <div class="plan-result" id="plan-result-cards"></div>
+      </div>
+    </div>
+
+    <!-- ══ TIMER TAB ══ -->
+    <div class="tab-page" id="tab-timer">
+      <div class="timer-bg">
+        <div class="session-pill">
+          <div class="sdot idle" id="timer-dot"></div>
+          <span id="timer-status-text">Ready to focus</span>
+        </div>
+        <div class="timer-task" id="timer-task-name">Choose a task to start</div>
+        <div class="timer-num"  id="timer-display">25:00</div>
+        <div class="timer-ctrls">
+          <button class="ctrl-circle" id="timer-pause-btn" style="display:none;" type="button" aria-label="Pause">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" fill="#3C2E78"/>
+              <rect x="14" y="4" width="4" height="16" rx="1" fill="#3C2E78"/>
+            </svg>
+          </button>
+          <button class="ctrl-pill" id="timer-start-btn" type="button" aria-label="Start">
+            <svg class="ic-timer-ctrl" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8 5 19 12 8 19 8 5" fill="currentColor"/></svg>
+          </button>
+          <button class="ctrl-pill ghost" id="timer-finish-btn" style="display:none;">Finish</button>
+        </div>
+        <div class="ready-hint" id="timer-ready-hint">Choose a task from your plan or start a 25-minute session.</div>
+      </div>
+      <div class="panel-section">
+        <div class="sec-card">
+          <div class="sec-header"><div class="sec-label">Background sounds</div></div>
+          <div class="sound-grid" id="sound-grid">
+            <div class="snd son" data-sound="Cafe">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/>
+                <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2"/>
+              </svg>Cafe
+            </div>
+            <div class="snd soff" data-sound="Brown noise">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" x2="4" y1="22" y2="15"/>
+              </svg>Brown noise
+            </div>
+            <div class="snd soff" data-sound="City streets">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20"/><path d="M2 12h20"/>
+              </svg>City streets
+            </div>
+            <div class="snd soff" data-sound="Library">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>Library
+            </div>
+            <div class="snd sempty">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>Add
+            </div>
+            <div class="snd sempty">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>Add
+            </div>
+          </div>
+          <div class="panel-snd-vol">
+            <span class="panel-snd-vol-lbl">Volume</span>
+            <input type="range" id="panel-sound-volume" min="0" max="100" step="1" aria-label="Background sound volume" />
+            <span id="panel-sound-volume-pct" class="panel-snd-vol-pct">65%</span>
+          </div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-header">
+            <div class="sec-label">Study With Me</div>
+            <div class="sec-btns">
+              <button class="pbtn pdark" id="swm-random">
+                <svg class="ic" width="10" height="10" viewBox="0 0 24 24" stroke="#fff" stroke-width="2">
+                  <polyline points="16 3 21 3 21 8"/><line x1="4" x2="21" y1="20" y2="3"/>
+                  <polyline points="21 16 21 21 16 21"/><line x1="15" x2="21" y1="15" y2="21"/>
+                </svg>Shuffle
+              </button>
+              <button class="pbtn plight" id="swm-more">
+                <svg class="ic" width="10" height="10" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>More
+              </button>
+            </div>
+          </div>
+          <div id="swm-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HISTORY TAB ══ -->
+    <div class="tab-page" id="tab-history">
+      <div class="hist-hero">
+        <div class="hist-week" id="hist-week-label">This week</div>
+        <div class="hist-summary">
+          <div>
+            <div class="hist-big"  id="hist-total">0m</div>
+            <div class="hist-label">Focus time this week</div>
+          </div>
+          <div class="hist-sub-right">
+            <div class="hist-sub-big" id="hist-count">0sessions</div>
+            <div class="hist-sub-lbl">Focus sessions</div>
+          </div>
+        </div>
+        <div class="chart" id="hist-chart"></div>
+      </div>
+      <div class="hist-body" id="hist-body"></div>
+    </div>
+
+    <!-- ══ SETTINGS TAB ══ -->
+    <div class="tab-page" id="tab-settings">
+      <div class="settings-body">
+        <div class="settings-section">
+          <div class="settings-group-title">AI Settings</div>
+          <div class="settings-card">
+            <div class="setting-row" id="api-key-row">
+              <div class="setting-icon si-orange">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Anthropic API Key</div>
+                <div class="setting-desc" id="api-key-desc">Not configured</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+            <div class="setting-row" style="align-items:flex-start;cursor:default;">
+              <div class="setting-icon si-purple">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#6A42C0" stroke-width="1.6">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                </svg>
+              </div>
+              <div class="setting-info" style="width:100%;">
+                <div class="setting-name">Planner System Prompt</div>
+                <div class="setting-desc" style="margin-bottom:8px;">Planner instructions are shared with the main window. Leave blank to use the default.</div>
+                <textarea id="scheduler-system-prompt" class="api-input" rows="6" placeholder="Use default instructions…" style="min-height:100px;resize:vertical;line-height:1.5;font-family:'Noto Sans SC',sans-serif;"></textarea>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <button type="button" id="save-scheduler-prompt" class="setting-action-btn">Save instructions</button>
+                  <button type="button" id="reset-scheduler-prompt" class="setting-action-btn" style="opacity:.85;">Restore default</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-group-title">Sound and video</div>
+          <div class="settings-card">
+            <div class="setting-row" style="align-items:flex-start;cursor:default;">
+              <div class="setting-icon si-green">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6">
+                  <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                </svg>
+              </div>
+              <div class="setting-info" style="width:100%;">
+                <div class="setting-name">Freesound (sound library)</div>
+                <div class="setting-desc" style="margin-bottom:8px;">Shared with the main window: Key</div>
+                <input id="freesound-api-key-settings" class="api-input" placeholder="Freesound API Key">
+                <div style="margin-top:8px;">
+                  <button type="button" id="save-freesound-key" class="setting-action-btn">Save Key</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row" id="sound-library-row">
+              <div class="setting-icon si-green">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6">
+                  <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Sound library</div>
+                <div class="setting-desc" id="sound-library-desc">Favorite sounds</div>
+              </div>
+              <button class="setting-action-btn" id="sound-library-btn">Choose</button>
+            </div>
+            <div class="setting-row" style="align-items:flex-start;cursor:default;">
+              <div class="setting-icon si-green">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
+                  <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/>
+                </svg>
+              </div>
+              <div class="setting-info" style="width:100%;">
+                <div class="setting-name">Study With Me source</div>
+                <div class="setting-desc" style="margin-bottom:8px;">Connect your playlist to see your YouTube videos.</div>
+                <input id="youtube-api-key" class="api-input" placeholder="YouTube Data API Key">
+                <input id="youtube-playlist-link" class="api-input" style="margin-top:8px;" placeholder="https://www.youtube.com/playlist?list=...">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <button id="save-youtube-binding" class="setting-action-btn">Save connection</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-group-title">Focus mode</div>
+          <div class="settings-card">
+            <div class="setting-row" id="focus-duration-row">
+              <div class="setting-icon si-orange">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Focus duration</div>
+                <div class="setting-desc" id="focus-duration-desc">45 min focus / 15 min break</div>
+              </div>
+              <button class="setting-action-btn" id="focus-duration-btn">Settings</button>
+            </div>
+            <div class="setting-row" style="cursor:default;">
+              <div class="setting-icon si-purple">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#6A42C0" stroke-width="1.6">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Time reminders</div>
+                <div class="setting-desc">Get a reminder every 30 minutes (shared across windows)</div>
+              </div>
+              <div class="toggle t-on" id="blind-toggle"><div class="t-knob"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-group-title">Appearance</div>
+          <div class="settings-card">
+            <div class="setting-row" style="cursor:default;">
+              <div class="setting-icon si-blue">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#1A5ECC" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="M9 9h6v6"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Color theme</div>
+                <div class="setting-desc">Lavender (current)</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+            <div class="setting-row" style="cursor:default;">
+              <div class="setting-icon si-purple">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#6A42C0" stroke-width="1.6">
+                  <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Font size</div>
+                <div class="setting-desc">Standard</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-group-title">Data management</div>
+          <div class="settings-card">
+            <div class="setting-row" id="clear-history-row">
+              <div class="setting-icon si-orange">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6">
+                  <polyline points="3 6 5 6 21 6"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Clear history</div>
+                <div class="setting-desc">Your history is only deleted after you confirm.</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+          </div>
+        </div>
+        <div class="ver-footer">Shermay Focus v1.0 · Made for you</div>
+      </div>
+    </div>
+
+  </div><!-- /tab-content -->
+</div><!-- /panel -->
+
+<script>
+// ── Storage ──────────────────────────────────────
+const FOCUS_MIN_KEY = 'sf_focus_minutes';
+const BREAK_MIN_KEY = 'sf_break_minutes';
+const SOUND_LIBRARY_KEY = 'sf_sound_library';
+const SOUND_VOLUME_KEY = 'sf_sound_volume';
+const FREESOUND_API_KEY_KEY = 'sf_freesound_api_key';
+const SWM_API_KEY_KEY = 'sf_youtube_api_key';
+const SWM_PLAYLIST_KEY = 'sf_youtube_playlist';
+const SWM_VIDEOS_KEY = 'sf_swm_videos';
+const SWM_CACHED_AT_KEY = 'sf_swm_cached_at';
+const SWM_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const SWM_SEARCH_URL = 'https://www.youtube.com/results?search_query=study+with+me';
+const PLAN_STORE_KEY = 'sf_new_plan';
+const PLAN_COMPLETION_KEY = 'sf_plan_task_completions';
+const TIME_BLINDSPOT_KEY = 'sf_time_blindspot_reminder';
+const SCHEDULER_PROMPT_KEY = 'sf_scheduler_system_prompt';
+const DEFAULT_FOCUS_MINUTES = 45;
+const DEFAULT_BREAK_MINUTES = 15;
+const DEFAULT_SOUND_LIBRARY = [
+  { id: 'builtin-cafe', name: 'Cafe', source: 'builtin' },
+  { id: 'builtin-brown', name: 'Brown noise', source: 'builtin' },
+  { id: 'builtin-street', name: 'City streets', source: 'builtin' },
+  { id: 'builtin-library', name: 'Library', source: 'builtin' },
+];
+const BUILTIN_SOUND_CATALOG = [
+  ...DEFAULT_SOUND_LIBRARY,
+  { id: 'builtin-rain', name: 'Rain', source: 'builtin' },
+  { id: 'builtin-forest', name: 'Forest', source: 'builtin' },
+  { id: 'builtin-wave', name: 'Ocean waves', source: 'builtin' },
+  { id: 'builtin-wind', name: 'Wind', source: 'builtin' },
+];
+const store = {
+  get: (k, def) => {
+    try { const v = JSON.parse(localStorage.getItem(k)); return v != null ? v : def; }
+    catch { return def; }
+  },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+function panelReadPlanCompletionMap() {
+  const raw = store.get(PLAN_COMPLETION_KEY, null);
+  if (!raw || typeof raw !== 'object') return {};
+  const by = raw.byIndex;
+  if (!by || typeof by !== 'object') return {};
+  const out = {};
+  Object.keys(by).forEach((k) => {
+    const i = Number(k);
+    if (!Number.isFinite(i) || i < 0) return;
+    const val = by[k];
+    if (typeof val === 'number' && val > 0) {
+      out[i] = { at: val, minutes: null };
+      return;
+    }
+    if (val && typeof val === 'object') {
+      const at = Number(val.at || val.completedAt || 0);
+      if (!Number.isFinite(at) || at <= 0) return;
+      const mr = val.minutes;
+      const minutes = mr != null && Number.isFinite(Number(mr)) && Number(mr) > 0
+        ? Math.max(1, Math.round(Number(mr)))
+        : null;
+      out[i] = { at, minutes };
+    }
+  });
+  return out;
+}
+
+function panelWritePlanCompletionMap(map) {
+  const byIndex = {};
+  Object.keys(map).forEach((k) => {
+    const i = Number(k);
+    const entry = map[k];
+    if (!Number.isFinite(i) || i < 0 || !entry || typeof entry !== 'object') return;
+    const at = Number(entry.at);
+    if (!Number.isFinite(at) || at <= 0) return;
+    const rec = { at };
+    if (entry.minutes != null && Number.isFinite(Number(entry.minutes)) && Number(entry.minutes) > 0) {
+      rec.minutes = Math.max(1, Math.round(Number(entry.minutes)));
+    }
+    byIndex[String(i)] = rec;
+  });
+  store.set(PLAN_COMPLETION_KEY, { v: 2, byIndex });
+}
+
+function panelRecordPlanTaskCompleted(planIdx, minutesSpent = null) {
+  const i = Number(planIdx);
+  if (!Number.isFinite(i) || i < 0) return;
+  const mins = minutesSpent != null && Number.isFinite(Number(minutesSpent))
+    ? Math.max(1, Math.round(Number(minutesSpent)))
+    : null;
+  const map = panelReadPlanCompletionMap();
+  map[i] = { at: Date.now(), minutes: mins };
+  panelWritePlanCompletionMap(map);
+}
+
+/** 与 wide 版 getPlanTaskDisplayOrder 一致：未完成按序号升序，已完成置底 */
+function panelGetPlanTaskDisplayOrder(tasks, planDoneMap) {
+  const items = tasks.map((task, idx) => ({ task, idx }));
+  const isDone = ({ task, idx }) => task.type !== 'rest' && Boolean(planDoneMap[idx]);
+  const pending = items.filter((it) => !isDone(it));
+  const done = items.filter((it) => isDone(it));
+  pending.sort((a, b) => a.idx - b.idx);
+  done.sort((a, b) => a.idx - b.idx);
+  return [...pending, ...done];
+}
+
+function escapeHTML(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function shortSoundCardName(name) {
+  const raw = String(name || '').trim();
+  const noExt = raw.replace(/\.(mp3|wav|ogg|flac|m4a)$/i, '');
+  const compact = noExt.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return compact || 'Untitled';
+}
+
+function ensureSettingsDialogStyle() {
+  if (document.getElementById('sf-dialog-style')) return;
+  const style = document.createElement('style');
+  style.id = 'sf-dialog-style';
+  style.textContent = `
+    .sf-dialog-overlay{
+      position:fixed; inset:0; z-index:9999; background:rgba(17,10,40,0.34);
+      display:flex; align-items:center; justify-content:center; padding:16px;
+      backdrop-filter:blur(2px);
+    }
+    .sf-dialog-card{
+      width:100%; max-width:320px; border-radius:14px; background:#F8F6FE;
+      border:1px solid rgba(100,80,180,0.12); box-shadow:0 20px 44px rgba(20,12,50,0.28);
+      padding:14px;
+    }
+    .sf-dialog-title{font-family:'DM Serif Display',serif;font-size:18px;color:#1C1438;margin-bottom:4px;}
+    .sf-dialog-sub{font-size:11px;font-weight:300;color:rgba(60,46,120,0.52);margin-bottom:10px;}
+    .sf-dialog-fields{display:flex;flex-direction:column;gap:10px;}
+    .sf-dialog-field{display:flex;flex-direction:column;gap:5px;}
+    .sf-dialog-label{font-size:11px;font-weight:400;color:rgba(60,46,120,0.62);}
+    .sf-dialog-input{
+      width:100%; border:none; outline:none; border-radius:10px;
+      background:#fff; border:1px solid rgba(100,80,180,0.1); color:#1C1438;
+      padding:9px 10px; font-family:'Noto Sans SC'; font-size:12px;
+    }
+    .sf-dialog-error{min-height:16px;font-size:11px;color:#A04040;margin-top:8px;}
+    .sf-dialog-actions{display:flex;gap:8px;margin-top:2px;}
+    .sf-dialog-btn{
+      flex:1; border:none; border-radius:999px; padding:9px 12px; cursor:pointer;
+      font-family:'Noto Sans SC'; font-size:12px;
+    }
+    .sf-dialog-btn.cancel{background:rgba(100,80,180,0.08);color:#3C2E78;}
+    .sf-dialog-btn.confirm{background:#3C2E78;color:#fff;}
+  `;
+  document.head.appendChild(style);
+}
+
+function openSettingsDialog({ title, subtitle = '', fields = [], confirmText = 'Save', onConfirm }) {
+  ensureSettingsDialogStyle();
+  const overlay = document.createElement('div');
+  overlay.className = 'sf-dialog-overlay';
+  overlay.innerHTML = `
+    <div class="sf-dialog-card" role="dialog" aria-modal="true">
+      <div class="sf-dialog-title">${escapeHTML(title)}</div>
+      ${subtitle ? `<div class="sf-dialog-sub">${escapeHTML(subtitle)}</div>` : ''}
+      <form id="sf-dialog-form">
+        <div class="sf-dialog-fields">
+          ${fields.map(f => `
+            <label class="sf-dialog-field">
+              <span class="sf-dialog-label">${escapeHTML(f.label || '')}</span>
+              <input class="sf-dialog-input" name="${escapeHTML(f.key)}" value="${escapeHTML(f.value || '')}" placeholder="${escapeHTML(f.placeholder || '')}" ${f.inputmode ? `inputmode="${escapeHTML(f.inputmode)}"` : ''}>
+            </label>
+          `).join('')}
+        </div>
+        <div class="sf-dialog-error" id="sf-dialog-error"></div>
+        <div class="sf-dialog-actions">
+          <button type="button" class="sf-dialog-btn cancel" id="sf-dialog-cancel">Cancel</button>
+          <button type="submit" class="sf-dialog-btn confirm">${escapeHTML(confirmText)}</button>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const form = overlay.querySelector('#sf-dialog-form');
+  const cancel = overlay.querySelector('#sf-dialog-cancel');
+  const errorEl = overlay.querySelector('#sf-dialog-error');
+  const firstInput = overlay.querySelector('.sf-dialog-input');
+
+  const close = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+  };
+  const onKeyDown = (e) => { if (e.key === 'Escape') close(); };
+
+  cancel.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', onKeyDown);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const values = Object.fromEntries(fd.entries());
+    const message = onConfirm?.(values);
+    if (typeof message === 'string' && message) {
+      errorEl.textContent = message;
+      return;
+    }
+    close();
+  });
+
+  firstInput?.focus();
+  firstInput?.select?.();
+}
+
+function normalizeSoundItem(item) {
+  if (!item) return null;
+  const id = String(item.id || '').trim();
+  const savedName = String(item.name || '').trim();
+  const oldNames = { 'builtin-cafe': '咖啡厅', 'builtin-brown': '褐噪音', 'builtin-street': '街景', 'builtin-library': '图书馆', 'builtin-rain': '雨声', 'builtin-forest': '森林', 'builtin-wave': '海浪', 'builtin-wind': '风声' };
+  const name = savedName === oldNames[id] ? BUILTIN_SOUND_CATALOG.find(sound => sound.id === id)?.name || savedName : savedName;
+  if (!id || !name) return null;
+  return {
+    id,
+    name,
+    source: String(item.source || 'custom'),
+    preview: String(item.preview || ''),
+    duration: Number(item.duration || 0),
+    license: String(item.license || ''),
+  };
+}
+
+function saveSoundLibrary(list) {
+  const normalized = list.map(normalizeSoundItem).filter(Boolean).slice(0, 6);
+  store.set(SOUND_LIBRARY_KEY, normalized);
+  state.soundLibrary = normalized;
+  if (state.sound && !state.soundLibrary.some(s => s.id === state.sound)) {
+    state.sound = '';
+  }
+  renderSoundGrid();
+  syncSettingsSummary();
+}
+
+function openSoundLibraryDialog() {
+  ensureSettingsDialogStyle();
+  const overlay = document.createElement('div');
+  overlay.className = 'sf-dialog-overlay';
+  overlay.innerHTML = `
+    <div class="sf-dialog-card" role="dialog" aria-modal="true" style="max-width:360px;">
+      <div class="sf-dialog-title">Manage sound library</div>
+      <div class="sf-dialog-sub">Add built-in sounds or search Freesound. Drag to reorder.</div>
+      <div class="sf-dialog-fields" style="gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="sf-dialog-label" style="margin:0;">Favorites (up to 6)</div>
+          <button type="button" id="sound-lib-edit-toggle" class="sf-dialog-btn cancel" style="flex:0 0 auto;padding:5px 12px;font-size:11px;">Edit</button>
+        </div>
+        <div id="sound-favorites-list" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"></div>
+        <div class="sf-dialog-label">Built-in sounds</div>
+        <div id="builtin-sound-list" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:108px;overflow:auto;"></div>
+        <div class="sf-dialog-label">Freesound Search online</div>
+        <input id="freesound-api-key" class="sf-dialog-input" placeholder="Freesound API Key (first time only)" value="${escapeHTML(localStorage.getItem(FREESOUND_API_KEY_KEY) || '')}">
+        <div style="display:flex;gap:6px;">
+          <input id="freesound-query" class="sf-dialog-input" placeholder="Search sounds, e.g. rain / cafe / brown noise" style="flex:1;">
+          <button type="button" id="search-freesound-btn" class="sf-dialog-btn confirm" style="flex:0 0 auto;padding:0 12px;">Search</button>
+        </div>
+        <div id="freesound-results" style="display:flex;flex-direction:column;gap:6px;max-height:130px;overflow:auto;"></div>
+      </div>
+      <div class="sf-dialog-error" id="sound-lib-error"></div>
+      <div class="sf-dialog-actions" style="margin-top:10px;">
+        <button type="button" class="sf-dialog-btn cancel" id="sound-lib-close">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const favoritesRoot = overlay.querySelector('#sound-favorites-list');
+  const builtinRoot = overlay.querySelector('#builtin-sound-list');
+  const resultRoot = overlay.querySelector('#freesound-results');
+  const errorEl = overlay.querySelector('#sound-lib-error');
+  const apiKeyInput = overlay.querySelector('#freesound-api-key');
+  const queryInput = overlay.querySelector('#freesound-query');
+  const editToggleBtn = overlay.querySelector('#sound-lib-edit-toggle');
+  let editingList = [...state.soundLibrary];
+  let freesoundResults = [];
+  let dragIndex = -1;
+  let removeMode = false;
+
+  const close = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+  };
+  const onKeyDown = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKeyDown);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  overlay.querySelector('#sound-lib-close')?.addEventListener('click', close);
+
+  const addSound = (sound) => {
+    if (editingList.some(s => s.id === sound.id)) return;
+    if (editingList.length >= 6) {
+      errorEl.textContent = 'Keep up to six sounds';
+      return;
+    }
+    errorEl.textContent = '';
+    editingList.push(normalizeSoundItem(sound));
+    saveSoundLibrary(editingList);
+    renderDialog();
+  };
+
+  const removeSoundAt = (index) => {
+    if (index < 0 || index >= editingList.length) return;
+    editingList.splice(index, 1);
+    saveSoundLibrary(editingList);
+    renderDialog();
+  };
+
+  const renderDialog = () => {
+    const selectedIds = new Set(editingList.map(s => s.id));
+    if (editToggleBtn) editToggleBtn.textContent = removeMode ? 'Finish' : 'Edit';
+    favoritesRoot.innerHTML = editingList.map((s, index) => `
+      <div class="sf-dialog-input" draggable="${removeMode ? 'false' : 'true'}" data-fav-idx="${index}" style="position:relative;cursor:${removeMode ? 'default' : 'grab'};user-select:none;display:flex;justify-content:space-between;align-items:center;overflow:visible;">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(s.name)}</span>
+        <span style="opacity:.5;">::</span>
+        ${removeMode ? `<button type="button" data-remove-idx="${index}" style="position:absolute;top:-7px;left:-7px;width:16px;height:16px;border:none;border-radius:999px;background:#D94A4A;color:#fff;font-size:12px;line-height:16px;cursor:pointer;padding:0;">−</button>` : ''}
+      </div>
+    `).join('');
+    if (!editingList.length) {
+      favoritesRoot.innerHTML = `<div class="sf-dialog-sub">No favorites yet. Add a sound below.</div>`;
+    }
+    builtinRoot.innerHTML = BUILTIN_SOUND_CATALOG.filter(s => !selectedIds.has(s.id)).map((s) => `
+      <button type="button" class="sf-dialog-input" data-add-builtin="${escapeHTML(s.id)}" style="text-align:left;cursor:pointer;">+ ${escapeHTML(s.name)}</button>
+    `).join('') || `<div class="sf-dialog-sub">All built-in sounds have been added.</div>`;
+    resultRoot.innerHTML = freesoundResults.map((s) => `
+      <button type="button" class="sf-dialog-input" data-add-fs="${escapeHTML(s.id)}" style="text-align:left;cursor:pointer;">
+        + ${escapeHTML(s.name)} <span style="opacity:.55;">${s.duration ? `· ${Math.round(s.duration)} s` : ''}</span>
+      </button>
+    `).join('') || `<div class="sf-dialog-sub">Enter keywords to search Freesound.</div>`;
+  };
+
+  favoritesRoot.addEventListener('click', (e) => {
+    const removeBtn = e.target.closest('[data-remove-idx]');
+    if (!removeBtn) return;
+    const idx = Number(removeBtn.getAttribute('data-remove-idx'));
+    removeSoundAt(idx);
+  });
+  favoritesRoot.addEventListener('dragstart', (e) => {
+    if (removeMode) return;
+    const card = e.target.closest('[data-fav-idx]');
+    if (!card) return;
+    dragIndex = Number(card.getAttribute('data-fav-idx'));
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  favoritesRoot.addEventListener('dragover', (e) => e.preventDefault());
+  favoritesRoot.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (removeMode) return;
+    const card = e.target.closest('[data-fav-idx]');
+    if (!card) return;
+    const dropIndex = Number(card.getAttribute('data-fav-idx'));
+    if (dragIndex < 0 || dropIndex < 0 || dragIndex === dropIndex) return;
+    const list = [...editingList];
+    const [moved] = list.splice(dragIndex, 1);
+    list.splice(dropIndex, 0, moved);
+    editingList = list;
+    dragIndex = -1;
+    saveSoundLibrary(editingList);
+    renderDialog();
+  });
+  editToggleBtn?.addEventListener('click', () => {
+    removeMode = !removeMode;
+    renderDialog();
+  });
+
+  builtinRoot.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add-builtin]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-add-builtin');
+    const sound = BUILTIN_SOUND_CATALOG.find(s => s.id === id);
+    if (sound) addSound(sound);
+  });
+  resultRoot.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add-fs]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-add-fs');
+    const sound = freesoundResults.find(s => s.id === id);
+    if (sound) addSound(sound);
+  });
+  overlay.querySelector('#search-freesound-btn')?.addEventListener('click', async () => {
+    const apiKey = String(apiKeyInput.value || '').trim();
+    const query = String(queryInput.value || '').trim();
+    if (!apiKey || !query) {
+      errorEl.textContent = 'Enter an API key and search terms.';
+      return;
+    }
+    localStorage.setItem(FREESOUND_API_KEY_KEY, apiKey);
+    errorEl.textContent = 'Searching...';
+    const result = await window.sf?.searchFreesound?.({ apiKey, query, pageSize: 8 });
+    if (!result || result.error) {
+      errorEl.textContent = result?.error || 'Search failed';
+      freesoundResults = [];
+      renderDialog();
+      return;
+    }
+    errorEl.textContent = '';
+    freesoundResults = Array.isArray(result.sounds) ? result.sounds : [];
+    renderDialog();
+  });
+
+  renderDialog();
+}
+
+function getCachedSwmVideos() {
+  const videos = store.get(SWM_VIDEOS_KEY, []);
+  return Array.isArray(videos) ? videos.filter(v => v && v.url && v.title) : [];
+}
+
+function hasSwmBinding() {
+  const apiKey = String(localStorage.getItem(SWM_API_KEY_KEY) || '').trim();
+  const playlist = String(localStorage.getItem(SWM_PLAYLIST_KEY) || '').trim();
+  return Boolean(apiKey && playlist);
+}
+
+function isSwmCacheFresh() {
+  const cachedAt = Number(localStorage.getItem(SWM_CACHED_AT_KEY) || 0);
+  return Number.isFinite(cachedAt) && cachedAt > 0 && (Date.now() - cachedAt) < SWM_CACHE_TTL_MS;
+}
+
+async function loadSwmVideos(force = false) {
+  const apiKey = String(localStorage.getItem(SWM_API_KEY_KEY) || '').trim();
+  const playlistUrl = String(localStorage.getItem(SWM_PLAYLIST_KEY) || '').trim();
+  if (!apiKey || !playlistUrl) {
+    state.swmVideos = [];
+    state.swmLoading = false;
+    state.swmError = '';
+    renderSwmList();
+    return [];
+  }
+
+  if (!force && isSwmCacheFresh()) {
+    state.swmVideos = getCachedSwmVideos();
+    state.swmLoading = false;
+    state.swmError = '';
+    renderSwmList();
+    return state.swmVideos;
+  }
+
+  state.swmLoading = true;
+  state.swmError = '';
+  renderSwmList();
+  try {
+    if (!window.sf?.getSwmVideos) throw new Error('Study With Me videos are unavailable here');
+    const result = await window.sf.getSwmVideos({ apiKey, playlistUrl, maxResults: 500 });
+    if (result?.error) throw new Error(result.error);
+    const videos = Array.isArray(result?.videos) ? result.videos : [];
+    localStorage.setItem(SWM_VIDEOS_KEY, JSON.stringify(videos));
+    localStorage.setItem(SWM_CACHED_AT_KEY, String(Date.now()));
+    state.swmVideos = videos;
+    state.swmError = '';
+    return videos;
+  } catch (error) {
+    state.swmError = error.message || 'Could not load';
+    state.swmVideos = getCachedSwmVideos();
+    return state.swmVideos;
+  } finally {
+    state.swmLoading = false;
+    renderSwmList();
+  }
+}
+
+function renderSwmList() {
+  const root = document.getElementById('swm-list');
+  if (!root) return;
+  const videos = state.swmVideos.length ? state.swmVideos : getCachedSwmVideos();
+  if (!hasSwmBinding()) {
+    root.innerHTML = '';
+    return;
+  }
+  if (state.swmLoading) {
+    root.innerHTML = `<div class="vid vidle" style="cursor:default;"><div class="vid-ttl">Loading playlist…</div></div>`;
+    return;
+  }
+  if (!videos.length) {
+    const msg = state.swmError ? `Could not load: ${escapeHTML(state.swmError)}` : 'No videos found. Check the link and try again.';
+    root.innerHTML = `<div class="vid vidle" style="cursor:default;"><div style="font-size:11px;font-weight:300;color:rgba(60,46,120,0.45);line-height:1.7;">${msg}</div></div>`;
+    return;
+  }
+  root.innerHTML = videos.map((v) => `
+    <div class="vid vidle" data-url="${escapeHTML(v.url)}">
+      <img class="vid-thumb" src="${escapeHTML(v.thumbnail || '')}" alt="" style="object-fit:cover;">
+      <div style="flex:1;min-width:0;">
+        <div class="vid-ttl">${escapeHTML(v.title || 'Untitled video')}</div>
+        <div class="vid-dur ${String(v.duration || '').toUpperCase() === 'LIVE' ? 'live-txt' : ''}">${escapeHTML(v.duration || 'Unknown duration')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── State ─────────────────────────────────────────
+function readPositiveInt(key, fallback) {
+  const n = Number(store.get(key, fallback));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(1, Math.round(n));
+}
+
+function readSoundLibrary() {
+  const raw = store.get(SOUND_LIBRARY_KEY, DEFAULT_SOUND_LIBRARY);
+  if (!Array.isArray(raw)) return [...DEFAULT_SOUND_LIBRARY];
+  const cleaned = raw.map(normalizeSoundItem).filter(Boolean).slice(0, 6);
+  return cleaned.length ? cleaned : [...DEFAULT_SOUND_LIBRARY];
+}
+
+function readPanelSoundVolume() {
+  const raw = localStorage.getItem(SOUND_VOLUME_KEY);
+  if (raw == null || raw === '') return 0.65;
+  const x = Number(raw);
+  if (!Number.isFinite(x)) return 0.65;
+  if (x > 1 && x <= 100) return x / 100;
+  return Math.min(1, Math.max(0, x));
+}
+
+function persistPanelSoundVolume(v) {
+  const x = Math.min(1, Math.max(0, Number(v) || 0));
+  localStorage.setItem(SOUND_VOLUME_KEY, String(Math.round(x * 1000) / 1000));
+}
+
+function syncPanelSoundVolumeSlider() {
+  const el = document.getElementById('panel-sound-volume');
+  const pctEl = document.getElementById('panel-sound-volume-pct');
+  if (!el) return;
+  const v = readPanelSoundVolume();
+  el.value = String(Math.round(v * 100));
+  if (pctEl) pctEl.textContent = `${Math.round(v * 100)}%`;
+}
+
+const state = {
+  tab: 'plan', energy: 'mid',
+  timerTask: 'Focus task',
+  timerTotal: readPositiveInt(FOCUS_MIN_KEY, DEFAULT_FOCUS_MINUTES) * 60,
+  timerLeft: readPositiveInt(FOCUS_MIN_KEY, DEFAULT_FOCUS_MINUTES) * 60,
+  timerRunning: false,
+  /** 是否已从计时页开始过倒计时 (与 wide 版 state.timerStarted 一致) */
+  timerStarted: false,
+  timerId: null,
+  /** 与 wide 一致：从计划卡片进入计时时记录，完成时写入 sf_plan_task_completions */
+  timerPlanIdx: -1,
+  swmVideos: [],
+  swmLoading: false,
+  swmError: '',
+  soundLibrary: readSoundLibrary(),
+  sound: ''
+};
+
+if (!state.soundLibrary.some(s => s.id === state.sound)) {
+  state.sound = state.soundLibrary[0]?.id || '';
+}
+
+/** 主进程里缓存的悬浮计时状态 → 与菜单栏专注页对齐 (宽屏在跑倒计时时，Panel 无本地 timerId) */
+let panelTimerMainPollId = null;
+
+function stopPanelTimerMainPoll() {
+  if (panelTimerMainPollId != null) {
+    clearInterval(panelTimerMainPollId);
+    panelTimerMainPollId = null;
+  }
+}
+
+function applyTimerSnapshotToPanelState(s) {
+  if (!s || typeof s !== 'object') return false;
+  const rem = Number(s.remaining);
+  const tot = Number(s.total);
+  if (!Number.isFinite(rem) || rem < 0 || !Number.isFinite(tot) || tot <= 0) return false;
+  state.timerTask = String(s.task || 'Focus task').trim() || 'Focus task';
+  state.timerTotal = Math.max(60, tot);
+  const remI = Math.floor(rem);
+  state.timerLeft = Math.min(remI, state.timerTotal);
+  state.timerRunning = Boolean(s.running);
+  state.timerStarted = state.timerRunning || state.timerLeft < state.timerTotal;
+  const pi = Number(s.planIdx);
+  state.timerPlanIdx = Number.isFinite(pi) && pi >= 0 ? pi : -1;
+  return true;
+}
+
+async function syncPanelTimerFromMainSnapshot() {
+  try {
+    const snap = await window.sf?.getTimerSnapshot?.();
+    if (!snap || !(Number(snap.remaining) > 0)) {
+      if (state.timerId != null) return false;
+      if (state.timerStarted || state.timerRunning || (state.timerLeft !== state.timerTotal)) {
+        state.timerRunning = false;
+        state.timerStarted = false;
+        state.timerLeft = state.timerTotal;
+        state.timerPlanIdx = -1;
+        state.timerTask = 'Focus task';
+        updateTimerUI();
+      }
+      return false;
+    }
+    return applyTimerSnapshotToPanelState(snap);
+  } catch {
+    return false;
+  }
+}
+
+function startPanelTimerMainPoll() {
+  stopPanelTimerMainPoll();
+  panelTimerMainPollId = setInterval(() => {
+    if (state.tab !== 'timer') return;
+    if (state.timerId != null) return;
+    void (async () => {
+      const ok = await syncPanelTimerFromMainSnapshot();
+      if (ok) updateTimerUI();
+    })();
+  }, 1000);
+}
+
+// ── Tab navigation ────────────────────────────────
+function navTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-pill').forEach(b =>
+    b.className = 'tab-pill ' + (b.dataset.tab === tab ? 'on' : 'off'));
+  document.querySelectorAll('.tab-page').forEach(p =>
+    p.classList.toggle('active', p.id === 'tab-' + tab));
+  if (tab === 'history') renderHistory();
+  if (tab === 'plan') refreshPanelPlanResultIfVisible();
+  if (tab === 'timer') {
+    void (async () => {
+      await syncPanelTimerFromMainSnapshot();
+      updateTimerUI();
+      startPanelTimerMainPoll();
+    })();
+  } else {
+    stopPanelTimerMainPoll();
+  }
+  if (tab === 'settings') refreshSettingsFromStorage();
+}
+document.querySelector('.tab-row').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (b) navTab(b.dataset.tab);
+});
+
+window.addEventListener('focus', () => {
+  if (state.tab !== 'timer') return;
+  void (async () => {
+    await syncPanelTimerFromMainSnapshot();
+    updateTimerUI();
+  })();
+});
+
+// ── Energy selector ───────────────────────────────
+document.getElementById('energy-row').addEventListener('click', e => {
+  const o = e.target.closest('[data-e]');
+  if (!o) return;
+  state.energy = o.dataset.e;
+  document.querySelectorAll('#energy-row .eopt').forEach(el => {
+    const on = el.dataset.e === state.energy;
+    el.classList.toggle('on', on);
+    el.querySelector('.e-lbl').classList.toggle('on', on);
+    el.querySelector('.e-sub').classList.toggle('on', on);
+  });
+});
+
+function normalizeClockHmPanel(raw) {
+  if (raw == null || raw === '') return '';
+  const s = String(raw).trim().replace(/^上午\s*/i, '').replace(/^下午\s*/i, '');
+  const m = s.match(/^(\d{1,2})\s*[:：]\s*(\d{2})$/);
+  if (!m) return '';
+  let h = Number(m[1]);
+  let min = Number(m[2]);
+  if (!Number.isFinite(h) || !Number.isFinite(min)) return '';
+  h = Math.min(23, Math.max(0, h));
+  min = Math.min(59, Math.max(0, min));
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+function clockHmToMinutesPanel(hm) {
+  const x = normalizeClockHmPanel(hm);
+  if (!x) return NaN;
+  const [hh, mm] = x.split(':').map((n) => parseInt(n, 10));
+  return hh * 60 + mm;
+}
+function minutesToClockHmPanel(total) {
+  let t = Math.round(total);
+  while (t < 0) t += 24 * 60;
+  t %= 24 * 60;
+  const h = Math.floor(t / 60);
+  const mm = t % 60;
+  return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+function addMinutesClockHmPanel(hm, addMins) {
+  const base = clockHmToMinutesPanel(hm);
+  if (!Number.isFinite(base)) return '';
+  return minutesToClockHmPanel(base + Math.round(Number(addMins) || 0));
+}
+function parsePlanClockFieldsPanel(obj, durationMins) {
+  let start = normalizeClockHmPanel(obj?.startTime ?? obj?.time ?? obj?.begin);
+  let end = normalizeClockHmPanel(obj?.endTime ?? obj?.finish);
+  const dur = Math.max(1, Math.round(Number(durationMins) || 0));
+  if (start && !end) end = addMinutesClockHmPanel(start, dur);
+  if (!start && end) start = addMinutesClockHmPanel(end, -dur);
+  return { timeStart: start || '', timeEnd: end || '' };
+}
+function formatPlanTimeRangeLabelPanel(t) {
+  if (!t?.timeStart || !t?.timeEnd) return '';
+  return `${t.timeStart} – ${t.timeEnd}`;
+}
+
+/** 与 wide 版 normalizePlan 一致：支持只有 schedule、没有 tasks 的存盘结构 */
+function normalizePanelPlanTasks(result) {
+  if (!result || typeof result !== 'object') return [];
+  const rawTasks = Array.isArray(result.tasks) ? result.tasks : [];
+  if (rawTasks.length) {
+    return rawTasks.map((t) => {
+      const type = t.type === 'break' ? 'rest' : (t.type || 'focus');
+      const isRest = type === 'rest';
+      const duration = Number(t.duration) || (isRest ? 10 : 25);
+      const { timeStart, timeEnd } = parsePlanClockFieldsPanel(t, duration);
+      return {
+        name: t.name || t.task || 'Untitled task',
+        type,
+        duration,
+        reason: t.reason || t.note || '',
+        timeStart,
+        timeEnd,
+      };
+    });
+  }
+  const schedule = Array.isArray(result.schedule) ? result.schedule : [];
+  return schedule.map((s) => {
+    const duration = Number(s.duration) || (s.type === 'rest' ? 10 : 25);
+    const { timeStart, timeEnd } = parsePlanClockFieldsPanel(s, duration);
+    return {
+      name: s.task || s.name || 'Untitled task',
+      type: s.type === 'break' ? 'rest' : (s.type || 'focus'),
+      duration,
+      reason: s.note || '',
+      timeStart,
+      timeEnd,
+    };
+  });
+}
+
+// ── Plan generation ───────────────────────────────
+document.getElementById('plan-go-btn').addEventListener('click', async () => {
+  const tasks = document.getElementById('plan-tasks').value.trim();
+  if (!tasks) { alert('Enter your tasks first.'); return; }
+  const apiKey = getAnthropicApiKey();
+  if (!apiKey) {
+    navTab('settings');
+    document.getElementById('api-key-row')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
+  const btn = document.getElementById('plan-go-btn');
+  btn.disabled = true;
+  btn.innerHTML = 'Planning…';
+  try {
+    const timeSlots = document.getElementById('plan-time').value.trim();
+    const energyMap = { low: 'Low (tired)', mid: 'Medium (steady)', high: 'High (energized)' };
+    const result = await window.sf?.scheduleToday({
+      tasks, timeSlots,
+      notes: `Energy level: ${energyMap[state.energy]}`,
+      apiKey
+    });
+    if (result?.error) throw new Error(result.error);
+    store.set(PLAN_STORE_KEY, result);
+    showPlanResult(result);
+  } catch (err) {
+    alert('Could not create plan: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Plan my day <svg class="ic" width="15" height="15" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  }
+});
+
+function showPlanResult(plan) {
+  document.getElementById('plan-form-view').style.display = 'none';
+  const rv = document.getElementById('plan-result-view');
+  rv.style.display = 'flex';
+  rv.style.flex = '1';
+  rv.style.overflow = 'hidden';
+  rv.style.flexDirection = 'column';
+
+  const tasks = normalizePanelPlanTasks(plan);
+  const doneMap = panelReadPlanCompletionMap();
+  const ordered = panelGetPlanTaskDisplayOrder(tasks, doneMap);
+
+  const tlHtml = Array.isArray(plan.timeline) && plan.timeline.length
+    ? `<div class="tl-bar">${plan.timeline.map(s =>
+        `<div class="tl-seg tl-${s.type}" style="flex:${s.pct}"></div>`).join('')}</div>`
+    : '';
+
+  const taskHtml = ordered.map(({ task: t, idx: i }) => {
+    const badgeMap = { focus: ['bd-deep', 'Focus'], rest: ['bd-rest', 'Break'], light: ['bd-light', 'Light task'] };
+    const [cls, lbl] = badgeMap[t.type] || badgeMap.focus;
+    const taskDone = t.type !== 'rest' && Boolean(doneMap[i]);
+    const completion = taskDone ? doneMap[i] : null;
+    const plannedMins = Math.max(1, Math.round(Number(t.duration) || 1));
+    const slotTxt = formatPlanTimeRangeLabelPanel(t);
+    const slotLine = slotTxt ? `<div class="tc-slot">${escapeHTML(slotTxt)}</div>` : '';
+    let footerMins = plannedMins;
+    let footerMinsLabel = '';
+    if (taskDone && completion) {
+      const am = completion.minutes;
+      if (am != null && Number.isFinite(Number(am)) && Number(am) > 0) {
+        footerMins = Math.round(Number(am));
+        if (footerMins !== plannedMins) footerMinsLabel = ' · Actual';
+      }
+    }
+    const btn = t.type === 'rest' ? ''
+      : (taskDone
+        ? `<button type="button" class="tc-btn btn-done" disabled data-task-idx="${i}">Done</button>`
+        : `<button type="button" class="tc-btn btn-dark" data-task-idx="${i}">Start timer</button>`);
+    const cardCls = taskDone ? 'tc tc-done' : 'tc';
+    return `<div class="${cardCls}">
+      <div class="tc-top"><span class="tc-badge ${cls}">${lbl}</span></div>
+      <div class="tc-name">${escapeHTML(t.name)}</div>
+      <div class="tc-desc">${escapeHTML(t.reason || '')}</div>
+      <div class="tc-footer">
+        <div class="tc-time-stack">
+          ${slotLine}
+          <div class="tc-time">
+          <svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(30,20,60,0.38)" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>${footerMins} min${footerMinsLabel}
+          </div>
+        </div>${btn}
+      </div>
+    </div>`;
+  }).join('');
+
+  const cards = document.getElementById('plan-result-cards');
+  cards.innerHTML = tlHtml + taskHtml
+    + `<div class="action-row">
+        <button class="act-btn" id="plan-reset">Replan</button>
+        <button class="act-btn" id="plan-edit">Edit plan</button>
+       </div>`;
+
+  cards.querySelector('#plan-reset')?.addEventListener('click', resetPlan);
+  cards.querySelector('#plan-edit')?.addEventListener('click', resetPlan);
+  cards.addEventListener('click', e => {
+    const b = e.target.closest('[data-task-idx]');
+    if (!b || b.disabled) return;
+    const i = Number(b.dataset.taskIdx);
+    const t = tasks[i];
+    if (t) preparePanelTimerSession(t.name, t.duration * 60, i);
+  });
+}
+
+function refreshPanelPlanResultIfVisible() {
+  if (state.tab !== 'plan') return;
+  const rv = document.getElementById('plan-result-view');
+  if (!rv || rv.style.display === 'none') return;
+  const saved = store.get(PLAN_STORE_KEY, null);
+  if (!saved || !normalizePanelPlanTasks(saved).length) return;
+  showPlanResult(saved);
+}
+
+function resetPlan() {
+  document.getElementById('plan-form-view').style.display = '';
+  document.getElementById('plan-result-view').style.display = 'none';
+  store.set(PLAN_STORE_KEY, null);
+}
+
+// ── Timer ─────────────────────────────────────────
+const fmtTime = s => {
+  const m = String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0');
+  const sec = String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
+  return m + ':' + sec;
+};
+
+function hasActivePanelTimerSession() {
+  return Boolean(state.timerStarted && state.timerLeft > 0);
+}
+
+/** 将菜单栏「准备专注」状态写入主进程，供宽屏 getTimerSnapshot 对齐 (不清空快照) */
+function panelPushPrepareSnapshotToMain() {
+  const rem = Math.max(0, state.timerLeft);
+  const tot = Math.max(60, state.timerTotal);
+  window.sf?.miniTimerUpdate?.({
+    task: state.timerTask,
+    remaining: rem,
+    total: tot,
+    pct: 1 - rem / tot,
+    timeStr: fmtTime(rem),
+    running: false,
+    sub: 'Ready to focus',
+    planIdx: state.timerPlanIdx,
+  });
+}
+
+/** 从计划卡片进入计时页：仅准备任务与时长，不自动倒计时、不显示悬浮球 (与 wide 版 startWideTimer 一致) */
+function preparePanelTimerSession(taskName, totalSecs, planIdx = -1) {
+  const name = String(taskName || 'Focus task').trim() || 'Focus task';
+  const rawSecs = Math.floor(Number(totalSecs));
+  const total = Number.isFinite(rawSecs) && rawSecs > 0 ? rawSecs : 25 * 60;
+  const safeTotal = Math.max(60, total);
+  const p = Number(planIdx);
+  const idxOk = Number.isFinite(p) && p >= 0;
+  if (hasActivePanelTimerSession()) {
+    if (name === state.timerTask && safeTotal === state.timerTotal) {
+      window.sf?.miniTimerHideWindow?.();
+      panelPushPrepareSnapshotToMain();
+      navTab('timer');
+      updateTimerUI();
+      return;
+    }
+    alert('Finish your current session before starting another task.');
+    return;
+  }
+  if (state.timerId) {
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
+  state.timerTask = name;
+  state.timerTotal = safeTotal;
+  state.timerLeft = safeTotal;
+  state.timerRunning = false;
+  state.timerStarted = false;
+  state.timerPlanIdx = idxOk ? p : -1;
+  panelPushPrepareSnapshotToMain();
+  window.sf?.miniTimerHideWindow?.();
+  navTab('timer');
+  updateTimerUI();
+}
+
+function startPanelCountdownFromTimerTab() {
+  if (state.timerLeft <= 0) return;
+  if (state.timerRunning) return;
+
+  const isResume = state.timerStarted && state.timerLeft < state.timerTotal;
+  state.timerRunning = true;
+  if (state.timerId) clearInterval(state.timerId);
+  state.timerId = setInterval(tick, 1000);
+  updateTimerUI();
+
+  const payload = {
+    task: state.timerTask,
+    remaining: state.timerLeft,
+    total: state.timerTotal,
+    pct: 1 - state.timerLeft / state.timerTotal,
+    timeStr: fmtTime(state.timerLeft),
+    running: true,
+    sub: 'Focusing',
+    planIdx: state.timerPlanIdx,
+  };
+
+  if (isResume) {
+    window.sf?.miniTimerUpdate(payload);
+  } else {
+    state.timerStarted = true;
+    window.sf?.miniTimerShow(payload);
+  }
+}
+
+function tick() {
+  if (!state.timerRunning) return;
+  state.timerLeft = Math.max(0, state.timerLeft - 1);
+  updateTimerUI();
+  window.sf?.miniTimerUpdate({
+    task: state.timerTask,
+    remaining: state.timerLeft,
+    total: state.timerTotal,
+    pct: 1 - state.timerLeft / state.timerTotal,
+    timeStr: fmtTime(state.timerLeft),
+    running: true,
+    sub: 'Focusing',
+    planIdx: state.timerPlanIdx,
+  });
+  if (state.timerLeft <= 0) finishTimer();
+}
+
+function finishTimer() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+  const mins = Math.max(1, Math.round((state.timerTotal - state.timerLeft) / 60));
+  const pIdx = state.timerPlanIdx;
+  if (Number.isFinite(Number(pIdx)) && Number(pIdx) >= 0) {
+    panelRecordPlanTaskCompleted(Number(pIdx), mins);
+  }
+  state.timerPlanIdx = -1;
+  const hist = store.get('sf_history', []);
+  hist.unshift({ name: state.timerTask, type: 'focus', duration: mins,
+    date: new Date().toISOString(), energy: state.energy });
+  if (hist.length > 100) hist.pop();
+  store.set('sf_history', hist);
+  window.sf?.notify('Session complete 🎉', `${state.timerTask} · ${mins} min`);
+  window.sf?.miniTimerHide();
+  state.timerRunning = false;
+  state.timerStarted = false;
+  state.timerLeft = state.timerTotal;
+  updateTimerUI(true);
+  setTimeout(() => navTab('history'), 800);
+}
+
+function panelTimerPlayIcon() {
+  return '<svg class="ic-timer-ctrl" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8 5 19 12 8 19 8 5" fill="currentColor"/></svg>';
+}
+
+function updateTimerUI(done = false) {
+  const display = document.getElementById('timer-display');
+  const status  = document.getElementById('timer-status-text');
+  const dot     = document.getElementById('timer-dot');
+  const name    = document.getElementById('timer-task-name');
+  const startBtn  = document.getElementById('timer-start-btn');
+  const pauseBtn  = document.getElementById('timer-pause-btn');
+  const finishBtn = document.getElementById('timer-finish-btn');
+  const hint    = document.getElementById('timer-ready-hint');
+
+  display.textContent = fmtTime(state.timerLeft);
+  name.textContent = state.timerTask;
+
+  if (done) {
+    status.textContent = 'Session complete'; dot.className = 'sdot idle';
+    startBtn.style.display = ''; startBtn.innerHTML = panelTimerPlayIcon(); startBtn.setAttribute('aria-label', 'Start again');
+    pauseBtn.style.display = 'none'; finishBtn.style.display = 'none';
+    hint.style.display = 'none';
+    return;
+  }
+  if (state.timerRunning) {
+    status.textContent = 'Focusing'; dot.className = 'sdot';
+    startBtn.style.display = 'none';
+    pauseBtn.style.display = '';
+    finishBtn.style.display = '';
+    hint.style.display = 'none';
+  } else if (state.timerLeft < state.timerTotal) {
+    status.textContent = 'Paused'; dot.className = 'sdot idle';
+    startBtn.style.display = ''; startBtn.innerHTML = panelTimerPlayIcon(); startBtn.setAttribute('aria-label', 'Resume');
+    pauseBtn.style.display = 'none';
+    finishBtn.style.display = '';
+    hint.style.display = 'none';
+  } else {
+    status.textContent = 'Ready to focus'; dot.className = 'sdot idle';
+    startBtn.style.display = ''; startBtn.innerHTML = panelTimerPlayIcon(); startBtn.setAttribute('aria-label', 'Start');
+    pauseBtn.style.display = 'none'; finishBtn.style.display = 'none';
+    hint.style.display = '';
+  }
+}
+
+function formatDurationDesc() {
+  const focus = readPositiveInt(FOCUS_MIN_KEY, DEFAULT_FOCUS_MINUTES);
+  const rest = readPositiveInt(BREAK_MIN_KEY, DEFAULT_BREAK_MINUTES);
+  return `${focus} min focus / ${rest} min break`;
+}
+
+function formatSoundDesc() {
+  const names = state.soundLibrary.map(s => s.name);
+  if (!names.length) return 'No sounds added';
+  if (names.length <= 4) return names.join(', ');
+  return `${names.slice(0, 3).join(', ')} of ${names.length} sounds`;
+}
+
+function updateTimerHintText() {
+  const focus = readPositiveInt(FOCUS_MIN_KEY, DEFAULT_FOCUS_MINUTES);
+  const hint = document.getElementById('timer-ready-hint');
+  if (hint) hint.textContent = `Choose a task from your plan or start a session of ${focus} min focus`;
+}
+
+function renderSoundGrid() {
+  const grid = document.getElementById('sound-grid');
+  if (!grid) return;
+  const items = state.soundLibrary.map((sound) => `
+    <div class="snd ${sound.id === state.sound ? 'son' : 'soff'}" data-sound-id="${escapeHTML(sound.id)}">
+      <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 12h3l3-4v8l-3-4H3z"/><path d="M14 9a4 4 0 0 1 0 6"/><path d="M17 7a7 7 0 0 1 0 10"/>
+      </svg>
+      <span class="snd-title" title="${escapeHTML(sound.name)}">${escapeHTML(shortSoundCardName(sound.name))}</span>
+    </div>
+  `).join('');
+  const addCount = Math.max(0, 6 - state.soundLibrary.length);
+  const addSlots = Array.from({ length: addCount }).map(() => `
+    <div class="snd sempty" data-action="add-sound">
+      <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      <span class="snd-title">Add</span>
+    </div>
+  `).join('');
+  grid.innerHTML = items + addSlots;
+}
+
+function syncSettingsSummary() {
+  const durationDesc = document.getElementById('focus-duration-desc');
+  if (durationDesc) durationDesc.textContent = formatDurationDesc();
+  const soundDesc = document.getElementById('sound-library-desc');
+  if (soundDesc) soundDesc.textContent = formatSoundDesc();
+}
+
+function getAnthropicApiKey() {
+  return String(localStorage.getItem('sf_api_key') || '').trim();
+}
+
+function maskAnthropicKey(k) {
+  const s = String(k || '').trim();
+  if (!s) return 'Not configured';
+  if (s.length > 8) return `${s.slice(0, 6)}···Configured`;
+  return 'Configured';
+}
+
+function migratePanelLegacyBlindspotKey() {
+  if (localStorage.getItem('sf_blind_remind_on') == null) return;
+  try {
+    const v = JSON.parse(localStorage.getItem('sf_blind_remind_on'));
+    const on = v !== false && v !== 0 && v !== 'false';
+    localStorage.setItem(TIME_BLINDSPOT_KEY, on ? '1' : '0');
+  } catch {
+    const raw = String(localStorage.getItem('sf_blind_remind_on') || '');
+    localStorage.setItem(TIME_BLINDSPOT_KEY, raw.includes('false') ? '0' : '1');
+  }
+  localStorage.removeItem('sf_blind_remind_on');
+}
+
+function isPanelTimeBlindspotOn() {
+  return localStorage.getItem(TIME_BLINDSPOT_KEY) !== '0';
+}
+
+const PANEL_SETTINGS_SYNC_KEYS = new Set([
+  FOCUS_MIN_KEY, BREAK_MIN_KEY, TIME_BLINDSPOT_KEY, SOUND_LIBRARY_KEY, SOUND_VOLUME_KEY,
+  FREESOUND_API_KEY_KEY, SWM_API_KEY_KEY, SWM_PLAYLIST_KEY,
+  'sf_api_key', SCHEDULER_PROMPT_KEY, SWM_VIDEOS_KEY, SWM_CACHED_AT_KEY,
+]);
+
+function refreshSettingsFromStorage() {
+  migratePanelLegacyBlindspotKey();
+  syncSettingsSummary();
+  const apiDesc = document.getElementById('api-key-desc');
+  if (apiDesc) apiDesc.textContent = maskAnthropicKey(getAnthropicApiKey());
+  setToggle('blind-toggle', isPanelTimeBlindspotOn());
+  const ytApi = document.getElementById('youtube-api-key');
+  const ytPl = document.getElementById('youtube-playlist-link');
+  if (ytApi) ytApi.value = String(localStorage.getItem(SWM_API_KEY_KEY) || '');
+  if (ytPl) ytPl.value = String(localStorage.getItem(SWM_PLAYLIST_KEY) || '');
+  const fsInp = document.getElementById('freesound-api-key-settings');
+  if (fsInp) fsInp.value = String(localStorage.getItem(FREESOUND_API_KEY_KEY) || '');
+  const ta = document.getElementById('scheduler-system-prompt');
+  if (ta) ta.value = String(localStorage.getItem(SCHEDULER_PROMPT_KEY) || '');
+  state.soundLibrary = readSoundLibrary();
+  renderSoundGrid();
+  syncPanelSoundVolumeSlider();
+  updateTimerHintText();
+  if (!state.timerStarted && !state.timerRunning) {
+    state.timerTotal = readPositiveInt(FOCUS_MIN_KEY, DEFAULT_FOCUS_MINUTES) * 60;
+    state.timerLeft = state.timerTotal;
+    updateTimerUI();
+  }
+}
+
+document.getElementById('timer-start-btn').addEventListener('click', () => {
+  if (state.timerLeft <= 0) return;
+  if (state.timerRunning) return;
+  startPanelCountdownFromTimerTab();
+});
+document.getElementById('timer-pause-btn').addEventListener('click', () => {
+  state.timerRunning = false;
+  updateTimerUI();
+  window.sf?.miniTimerUpdate({
+    task: state.timerTask,
+    remaining: state.timerLeft,
+    total: state.timerTotal,
+    pct: 1 - state.timerLeft / state.timerTotal,
+    timeStr: fmtTime(state.timerLeft),
+    running: false,
+    sub: 'Paused',
+    planIdx: state.timerPlanIdx,
+  });
+});
+document.getElementById('timer-finish-btn').addEventListener('click', finishTimer);
+
+// ── Sound ─────────────────────────────────────────
+document.getElementById('sound-grid').addEventListener('click', e => {
+  const addBtn = e.target.closest('[data-action="add-sound"]');
+  if (addBtn) {
+    document.getElementById('sound-library-btn')?.click();
+    return;
+  }
+  const s = e.target.closest('[data-sound-id]');
+  if (!s) return;
+  const nextId = s.getAttribute('data-sound-id') || '';
+  if (!nextId) return;
+  state.sound = nextId;
+  renderSoundGrid();
+});
+document.getElementById('panel-sound-volume')?.addEventListener('input', (e) => {
+  const pct = Number(e.target?.value);
+  const v = Math.min(1, Math.max(0, (Number.isFinite(pct) ? pct : Math.round(readPanelSoundVolume() * 100)) / 100));
+  persistPanelSoundVolume(v);
+  const pctEl = document.getElementById('panel-sound-volume-pct');
+  if (pctEl) pctEl.textContent = `${Math.round(v * 100)}%`;
+});
+
+// ── Study With Me ─────────────────────────────────
+document.getElementById('swm-more').addEventListener('click', () =>
+  window.sf?.openExternal(SWM_SEARCH_URL));
+document.getElementById('swm-random').addEventListener('click', () => {
+  const videos = state.swmVideos.length ? state.swmVideos : getCachedSwmVideos();
+  if (!videos.length) return;
+  const pick = videos[Math.floor(Math.random() * videos.length)];
+  if (pick?.url) window.sf?.openExternal(pick.url);
+});
+document.getElementById('swm-list').addEventListener('click', e => {
+  const v = e.target.closest('[data-url]');
+  if (!v) return;
+  window.sf?.openExternal(v.dataset.url);
+});
+
+// ── History ───────────────────────────────────────
+function fmtDate(iso) {
+  const d = new Date(iso), now = new Date();
+  const diff = Math.floor((now - d) / 86400000);
+  const t = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  if (diff === 0) return 'Today ' + t;
+  if (diff === 1) return 'Yesterday ' + t;
+  return d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }) + ' ' + t;
+}
+
+function renderHistory() {
+  const hist = store.get('sf_history', []);
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  weekStart.setHours(0, 0, 0, 0);
+
+  const weekHist = hist.filter(h => new Date(h.date) >= weekStart);
+  const totalMins = weekHist.reduce((s, h) => s + (h.duration || 0), 0);
+
+  document.getElementById('hist-week-label').textContent = 'This week · '
+    + weekStart.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+    + ' — ' + now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
+  document.getElementById('hist-total').textContent =
+    totalMins >= 60 ? (totalMins / 60).toFixed(1) + 'h' : totalMins + 'm';
+  document.getElementById('hist-count').textContent = weekHist.length + 'sessions';
+
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dayMins = Array(7).fill(0);
+  weekHist.forEach(h => { dayMins[new Date(h.date).getDay()] += (h.duration || 0); });
+  const maxMins = Math.max(...dayMins, 1);
+  const todayDay = now.getDay();
+  const ordered = [1,2,3,4,5,6,0].map(i => ({ i, label: days[i], mins: dayMins[i] }));
+  document.getElementById('hist-chart').innerHTML = ordered.map(d => {
+    const h = Math.max(4, Math.round((d.mins / maxMins) * 44));
+    return `<div class="bar-wrap">
+      <div class="bar${d.i === todayDay ? ' active' : ''}" style="height:${h}px;"></div>
+      <div class="bar-lbl">${d.label}</div>
+    </div>`;
+  }).join('');
+
+  const body = document.getElementById('hist-body');
+  if (!hist.length) {
+    body.innerHTML = `<div class="hist-empty">
+      <div class="hist-empty-main">No sessions yet</div>
+      <div class="hist-empty-sub">Your completed sessions will appear here.</div>
+    </div>`;
+    return;
+  }
+  const typeMap = {
+    focus: ['Focus', 'st-deep', 'Deep focus'],
+    rest:  ['Break', 'st-flow', 'Break'],
+    light: ['Light task', 'st-flow', 'Light']
+  };
+  body.innerHTML = `<div class="sessions-hdr"><div class="sessions-title">Recent sessions</div></div>`
+    + hist.slice(0, 30).map(h => {
+      const [cat, cls, lbl] = typeMap[h.type] || typeMap.focus;
+      return `<div class="session-item">
+        <div class="si-top"><div class="si-cat">${cat}</div></div>
+        <div class="si-name">${h.name || 'Focus task'}</div>
+        <div class="si-date">${fmtDate(h.date)}</div>
+        <div class="si-footer">
+          <div class="si-dur">
+            <svg class="ic" width="11" height="11" viewBox="0 0 24 24" stroke="rgba(60,46,120,0.4)" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>${h.duration || 0}m
+          </div>
+          <span class="si-type ${cls}">${lbl}</span>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+// ── Settings ──────────────────────────────────────
+async function initSettings() {
+  migratePanelLegacyBlindspotKey();
+  const apiDesc = document.getElementById('api-key-desc');
+  if (apiDesc) apiDesc.textContent = maskAnthropicKey(getAnthropicApiKey());
+
+  document.getElementById('api-key-row')?.addEventListener('click', () => {
+    const current = getAnthropicApiKey();
+    const next = window.prompt('Enter your Anthropic API key (leave blank to keep it)', current || '');
+    if (next == null) return;
+    const trimmed = next.trim();
+    if (!trimmed) return;
+    localStorage.setItem('sf_api_key', trimmed);
+    if (apiDesc) apiDesc.textContent = maskAnthropicKey(trimmed);
+  });
+
+  setToggle('blind-toggle', isPanelTimeBlindspotOn());
+  document.getElementById('blind-toggle')?.addEventListener('click', () => {
+    const next = !document.getElementById('blind-toggle').classList.contains('t-on');
+    setToggle('blind-toggle', next);
+    localStorage.setItem(TIME_BLINDSPOT_KEY, next ? '1' : '0');
+  });
+
+  document.getElementById('save-scheduler-prompt')?.addEventListener('click', () => {
+    const raw = document.getElementById('scheduler-system-prompt')?.value ?? '';
+    const v = String(raw).trim();
+    if (!v) {
+      try { localStorage.removeItem(SCHEDULER_PROMPT_KEY); } catch (_) {}
+      alert('Default instructions restored');
+    } else {
+      localStorage.setItem(SCHEDULER_PROMPT_KEY, v);
+      alert('Planner instructions saved');
+    }
+    refreshSettingsFromStorage();
+  });
+  document.getElementById('reset-scheduler-prompt')?.addEventListener('click', () => {
+    try { localStorage.removeItem(SCHEDULER_PROMPT_KEY); } catch (_) {}
+    alert('Custom instructions cleared. Using the default.');
+    refreshSettingsFromStorage();
+  });
+
+  document.getElementById('save-freesound-key')?.addEventListener('click', () => {
+    const k = String(document.getElementById('freesound-api-key-settings')?.value || '').trim();
+    localStorage.setItem(FREESOUND_API_KEY_KEY, k);
+    alert('Freesound Key Saved');
+  });
+
+  const ytApiInput = document.getElementById('youtube-api-key');
+  const ytPlaylistInput = document.getElementById('youtube-playlist-link');
+  document.getElementById('save-youtube-binding')?.addEventListener('click', async () => {
+    const key = String(ytApiInput?.value || '').trim();
+    const playlist = String(ytPlaylistInput?.value || '').trim();
+    localStorage.setItem(SWM_API_KEY_KEY, key);
+    localStorage.setItem(SWM_PLAYLIST_KEY, playlist);
+    await loadSwmVideos(true);
+  });
+
+  document.getElementById('focus-duration-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openSettingsDialog({
+      title: 'Focus duration',
+      subtitle: 'Set the default focus and break durations',
+      confirmText: 'Save',
+      fields: [
+        { key: 'focus', label: 'Focus duration (minutes)', value: String(readPositiveInt(FOCUS_MIN_KEY, DEFAULT_FOCUS_MINUTES)), placeholder: 'e.g. 45', inputmode: 'numeric' },
+        { key: 'rest', label: 'Break duration (minutes)', value: String(readPositiveInt(BREAK_MIN_KEY, DEFAULT_BREAK_MINUTES)), placeholder: 'e.g. 15', inputmode: 'numeric' },
+      ],
+      onConfirm: (values) => {
+        const focusNext = Number(String(values.focus || '').trim());
+        const restNext = Number(String(values.rest || '').trim());
+        if (!Number.isFinite(focusNext) || !Number.isFinite(restNext) || focusNext <= 0 || restNext <= 0) {
+          return 'Enter a valid duration in minutes.';
+        }
+        store.set(FOCUS_MIN_KEY, Math.round(focusNext));
+        store.set(BREAK_MIN_KEY, Math.round(restNext));
+        if (!state.timerStarted && !state.timerRunning) {
+          state.timerTotal = Math.round(focusNext) * 60;
+          state.timerLeft = state.timerTotal;
+          updateTimerUI();
+        }
+        syncSettingsSummary();
+        updateTimerHintText();
+        return '';
+      }
+    });
+  });
+
+  document.getElementById('sound-library-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openSoundLibraryDialog();
+  });
+
+  document.getElementById('clear-history-row')?.addEventListener('click', () => {
+    const hist = store.get('sf_history', []);
+    if (!hist.length) {
+      alert('There is no history to clear.');
+      return;
+    }
+    const ok = window.confirm(`Permanently delete ${hist.length} focus sessions? This cannot be undone.`);
+    if (!ok) return;
+    localStorage.removeItem('sf_history');
+    alert('History cleared');
+    if (state.tab === 'history') renderHistory();
+  });
+  refreshSettingsFromStorage();
+}
+
+function setToggle(id, on) {
+  document.getElementById(id).className = 'toggle ' + (on ? 't-on' : 't-off');
+}
+
+// ── Init ──────────────────────────────────────────
+const savedPlan = store.get(PLAN_STORE_KEY, null);
+if (normalizePanelPlanTasks(savedPlan).length) {
+  showPlanResult(savedPlan);
+}
+state.swmVideos = getCachedSwmVideos();
+updateTimerUI();
+renderSoundGrid();
+syncPanelSoundVolumeSlider();
+renderSwmList();
+updateTimerHintText();
+initSettings();
+if (hasSwmBinding()) {
+  loadSwmVideos(false);
+}
+window.sf?.onPanelOpenTimer?.((payload = {}) => {
+  const task = String(payload.task || 'Focus task');
+  const mins = Math.max(1, Number(payload.minutes) || 25);
+  const rawIdx = Number(payload.planIdx);
+  const planIdx = Number.isFinite(rawIdx) && rawIdx >= 0 ? rawIdx : -1;
+  preparePanelTimerSession(task, mins * 60, planIdx);
+});
+
+window.sf?.onTimerSyncFromMain?.((snap) => {
+  if (!snap || typeof snap !== 'object') return;
+  if (state.tab !== 'timer') return;
+  if (state.timerId != null) return;
+  if (!applyTimerSnapshotToPanelState(snap)) return;
+  updateTimerUI();
+});
+
+// Auto-hide panel when mouse leaves window.
+let panelHideTimer = null;
+const clearPanelHideTimer = () => {
+  if (panelHideTimer) {
+    clearTimeout(panelHideTimer);
+    panelHideTimer = null;
+  }
+};
+const schedulePanelHide = () => {
+  clearPanelHideTimer();
+  panelHideTimer = setTimeout(() => {
+    window.sf?.hidePanel?.();
+  }, 180);
+};
+window.addEventListener('mouseenter', clearPanelHideTimer);
+window.addEventListener('mouseleave', schedulePanelHide);
+
+window.addEventListener('storage', (e) => {
+  if (e.key === PLAN_COMPLETION_KEY || e.key === PLAN_STORE_KEY) {
+    refreshPanelPlanResultIfVisible();
+  }
+  if (e.key && PANEL_SETTINGS_SYNC_KEYS.has(e.key)) {
+    refreshSettingsFromStorage();
+    if (state.tab === 'history') renderHistory();
+  }
+});
+</script>
+</body>
+</html>

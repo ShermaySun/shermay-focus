@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shermay Focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@200;300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 380px; height: 680px; overflow: hidden; background: transparent;
+      font-family: "Noto Sans SC", "PingFang SC", sans-serif;
+    }
+    button, input, textarea { font: inherit; border: 0; background: none; color: inherit; }
+    svg.ic { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .panel {
+      width: 380px; height: 680px; background: rgba(248, 246, 254, 0.97);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .topbar {
+      padding: 13px 14px; background: rgba(248, 246, 254, 0.98);
+      border-bottom: 1px solid rgba(100, 80, 180, 0.08);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      flex-shrink: 0; -webkit-app-region: drag;
+    }
+    .app-name {
+      font-family: "DM Serif Display", serif; font-size: 16px; color: #1C1438;
+      -webkit-app-region: no-drag;
+    }
+    .tab-row { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+    .tab-pill {
+      padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 300; cursor: pointer;
+    }
+    .tab-pill.on { background: #3C2E78; color: #fff; font-weight: 400; }
+    .tab-pill.off { background: transparent; color: rgba(60, 46, 120, 0.4); }
+    .tab-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; background: #EDE8FA; }
+    .tab-page { display: none; height: 100%; overflow: hidden; flex-direction: column; }
+    .tab-page.active { display: flex; flex: 1; min-height: 0; }
+
+    .plan-wrap { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 0; }
+    .plan-input {
+      position: relative; overflow: hidden; background: linear-gradient(160deg, #D8D2EE 0%, #C7BEE5 45%, #CEC7EA 100%); padding: 16px 12px;
+    }
+    .plan-input::before {
+      content: ""; position: absolute; width: 180px; height: 180px; top: -30px; left: -30px;
+      background: radial-gradient(ellipse, rgba(130, 90, 255, 0.42) 0%, transparent 65%);
+      border-radius: 50%; filter: blur(34px); pointer-events: none;
+    }
+    .plan-input::after {
+      content: ""; position: absolute; width: 160px; height: 160px; bottom: -20px; right: -20px;
+      background: radial-gradient(ellipse, rgba(60, 200, 255, 0.24) 0%, transparent 65%);
+      border-radius: 50%; filter: blur(34px); pointer-events: none;
+    }
+    .plan-c { position: relative; z-index: 1; min-height: 100%; display: flex; flex-direction: column; }
+    .plan-title {
+      font-family: "DM Serif Display", serif; font-size: 20px; color: #1C1440; line-height: 1.25; margin-bottom: 4px;
+    }
+    .plan-sub { font-size: 11px; font-weight: 300; color: rgba(40, 28, 90, 0.52); margin-bottom: 12px; }
+    .plan-lbl {
+      display: block; font-size: 9px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(40, 28, 90, 0.38); margin-bottom: 6px;
+    }
+    .plan-field {
+      background: rgba(255, 255, 255, 0.48); backdrop-filter: blur(14px);
+      border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.75);
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .pf-textarea, .pf-input {
+      width: 100%; outline: none; border: none; background: transparent; color: rgba(40, 28, 90, 0.72);
+    }
+    .pf-textarea {
+      min-height: 82px; resize: none; font-family: "DM Serif Display", serif; font-size: 14px; line-height: 1.55;
+    }
+    .pf-input { font-family: "DM Serif Display", serif; font-size: 14px; }
+    .pf-textarea::placeholder, .pf-input::placeholder { color: rgba(40, 28, 90, 0.35); }
+    .energy-row { display: flex; gap: 5px; margin-bottom: 10px; }
+    .eopt {
+      flex: 1; padding: 8px 4px; border-radius: 11px; text-align: center; cursor: pointer;
+      background: rgba(255, 255, 255, 0.3); border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .eopt.on { background: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.95); }
+    .e-lbl { font-size: 11px; color: rgba(40, 28, 90, 0.38); }
+    .e-lbl.on { color: #3C2E78; font-weight: 500; }
+    .plan-btn {
+      width: 100%; padding: 10px; border-radius: 40px; cursor: pointer;
+      background: linear-gradient(135deg, #6A42C0, #4A2E98); color: #fff;
+      font-family: "DM Serif Display", serif; font-size: 14px; letter-spacing: 1px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: auto;
+    }
+    .plan-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .plan-result {
+      background: #F5F3FF; border-left: 1px solid rgba(100, 80, 180, 0.08);
+      display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+    }
+    .result-head {
+      padding: 12px 10px 10px; border-bottom: 1px solid rgba(100, 80, 180, 0.08);
+      font-family: "DM Serif Display", serif; font-size: 14px; color: #1C1438;
+    }
+    .result-scroll { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .placeholder {
+      background: #fff; border-radius: 12px; border: 1px solid rgba(100, 80, 180, 0.07);
+      padding: 14px 12px; font-size: 11px; line-height: 1.6; color: rgba(60, 46, 120, 0.48);
+    }
+    .tc { background: #fff; border-radius: 12px; padding: 10px; border: 1px solid rgba(100, 80, 180, 0.08); }
+    .tc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .tc-badge { font-size: 9px; padding: 2px 8px; border-radius: 20px; }
+    .bd-focus { background: rgba(170, 148, 232, 0.18); color: #5040A0; }
+    .bd-rest { background: rgba(148, 210, 170, 0.25); color: #286045; }
+    .bd-light { background: rgba(240, 196, 164, 0.3); color: #8A4820; }
+    .tc-name { font-family: "DM Serif Display", serif; font-size: 15px; color: #1C1438; margin-bottom: 4px; }
+    .tc-desc { font-size: 10px; line-height: 1.5; color: rgba(30, 20, 60, 0.52); margin-bottom: 8px; }
+    .tc-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tc-time { font-size: 10px; color: rgba(30, 20, 60, 0.4); }
+    .tc-btn {
+      padding: 6px 12px; border-radius: 30px; font-size: 10px; background: #3C2E78; color: #fff; cursor: pointer;
+    }
+    .rest-block {
+      border-radius: 10px; padding: 8px 10px; background: rgba(148, 210, 170, 0.18);
+      border: 1px dashed rgba(60, 150, 100, 0.38); font-size: 10px; color: #286045;
+    }
+    .action-row { display: flex; gap: 8px; }
+    .act-btn {
+      flex: 1; padding: 8px; border-radius: 30px; font-size: 10px;
+      background: rgba(100, 80, 180, 0.08); color: #3C2E78; cursor: pointer;
+    }
+
+    .timer-bg {
+      background: linear-gradient(155deg, #DDD6F0 0%, #C8C0E6 45%, #D0CCEC 100%);
+      padding: 18px 16px 14px;
+    }
+    .session-pill {
+      display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.45);
+      border-radius: 40px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.7);
+      font-size: 10px; color: #3C2E78; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .sdot { width: 6px; height: 6px; border-radius: 50%; background: #7055CC; }
+    .sdot.idle { background: rgba(100, 80, 180, 0.3); }
+    .timer-task {
+      font-family: "DM Serif Display", serif; font-size: 12px; font-style: italic;
+      color: rgba(40, 30, 80, 0.52); margin-bottom: 6px;
+    }
+    .timer-num {
+      font-family: "DM Serif Display", serif; font-size: 52px; color: #221848; letter-spacing: -2px; line-height: 1; margin-bottom: 12px;
+    }
+    .timer-ctrls { display: flex; align-items: center; gap: 8px; }
+    .ctrl-circle {
+      width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .ctrl-pill {
+      padding: 9px 20px; border-radius: 40px; cursor: pointer; background: #3C2E78; color: #fff;
+      font-family: "DM Serif Display", serif; font-size: 13px; letter-spacing: 1px;
+    }
+    .ctrl-pill.ghost {
+      background: rgba(255, 255, 255, 0.58); color: #3C2E78; border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .ready-hint {
+      font-size: 10px; color: rgba(40, 30, 80, 0.45); margin-top: 10px;
+    }
+    .panel-section { flex: 1; overflow-y: auto; padding: 12px 16px 14px; background: #F5F3FF; }
+    .sec-card { background: #fff; border-radius: 14px; padding: 12px 13px; border: 1px solid rgba(100, 80, 180, 0.07); margin-bottom: 9px; }
+    .sec-card:last-child { margin-bottom: 0; }
+    .sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sec-label {
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(60, 46, 120, 0.42);
+    }
+    .sound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .snd {
+      display: flex; align-items: center; justify-content: center; padding: 10px 6px; border-radius: 11px;
+      font-size: 11px; cursor: pointer;
+    }
+    .son { background: #3C2E78; color: #fff; }
+    .soff { background: rgba(100, 80, 180, 0.06); color: rgba(60, 46, 120, 0.52); }
+    .vid { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 11px; cursor: pointer; margin-bottom: 6px; }
+    .vid:last-child { margin-bottom: 0; }
+    .vid.vplay { background: #3C2E78; }
+    .vid.vidle { background: rgba(100, 80, 180, 0.06); }
+    .vid-thumb {
+      width: 52px; height: 34px; border-radius: 7px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vid-ttl {
+      font-family: "Noto Serif SC", serif; font-size: 12px; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px;
+    }
+    .vid-dur { font-size: 10px; }
+    .vid.vplay .vid-ttl { color: #fff; }
+    .vid.vplay .vid-dur { color: rgba(255, 255, 255, 0.55); }
+    .vid.vidle .vid-ttl { color: #1C1438; }
+    .vid.vidle .vid-dur { color: rgba(60, 46, 120, 0.4); }
+
+    .hist-hero {
+      background: linear-gradient(155deg, #E8E0F8 0%, #D8D0F0 100%); padding: 18px 16px 14px; flex-shrink: 0;
+    }
+    .hist-week { font-size: 10px; color: rgba(60, 46, 120, 0.45); margin-bottom: 8px; }
+    .hist-summary { display: flex; justify-content: space-between; align-items: flex-end; }
+    .hist-big { font-family: "DM Serif Display", serif; font-size: 34px; color: #1C1438; line-height: 1; }
+    .hist-label { font-size: 11px; color: rgba(40, 28, 90, 0.45); margin-top: 3px; }
+    .hist-sub-right { text-align: right; }
+    .hist-sub-big { font-family: "DM Serif Display", serif; font-size: 18px; color: #3C2E78; }
+    .hist-sub-lbl { font-size: 10px; color: rgba(60, 46, 120, 0.45); }
+    .chart { display: flex; align-items: flex-end; gap: 6px; height: 52px; margin-top: 12px; }
+    .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bar { width: 100%; border-radius: 4px 4px 0 0; background: rgba(100, 80, 180, 0.18); min-height: 4px; }
+    .bar.active { background: #6A42C0; }
+    .bar-lbl { font-size: 9px; color: rgba(60, 46, 120, 0.4); }
+    .hist-body { flex: 1; overflow-y: auto; background: #F5F3FF; padding-bottom: 14px; }
+    .sessions-hdr { padding: 12px 16px 8px; font-family: "DM Serif Display", serif; font-size: 18px; color: #1C1438; }
+    .session-item { margin: 0 16px 8px; background: #fff; border-radius: 14px; padding: 11px 12px; border: 1px solid rgba(100, 80, 180, 0.07); }
+    .si-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .si-cat { font-size: 9px; color: rgba(100, 80, 180, 0.55); text-transform: uppercase; }
+    .si-name { font-family: "DM Serif Display", serif; font-size: 15px; color: #1C1438; margin-bottom: 2px; }
+    .si-date { font-size: 11px; color: rgba(60, 46, 120, 0.4); margin-bottom: 7px; }
+    .si-footer { display: flex; justify-content: space-between; align-items: center; }
+    .si-dur { font-size: 11px; color: rgba(60, 46, 120, 0.45); }
+    .si-type { font-size: 10px; border-radius: 20px; padding: 2px 8px; }
+    .st-focus { background: rgba(100, 80, 180, 0.1); color: #5040A0; }
+    .st-rest { background: rgba(60, 160, 120, 0.12); color: #286045; }
+
+    .settings-body { flex: 1; overflow-y: auto; background: #F5F3FF; padding-bottom: 14px; }
+    .settings-section { padding: 16px 16px 0; }
+    .settings-group-title { font-family: "DM Serif Display", serif; font-size: 18px; color: #1C1438; margin-bottom: 10px; }
+    .settings-card { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(100, 80, 180, 0.07); margin-bottom: 14px; }
+    .setting-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid rgba(100, 80, 180, 0.06); }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .si-purple { background: #EAE6FF; } .si-orange { background: #FFF0E0; } .si-green { background: #E6F5EE; }
+    .setting-info { flex: 1; min-width: 0; }
+    .setting-name { font-family: "Noto Serif SC", serif; font-size: 13px; color: #1C1438; margin-bottom: 2px; }
+    .setting-desc { font-size: 11px; color: rgba(60, 46, 120, 0.42); }
+    .toggle { width: 38px; height: 22px; border-radius: 11px; position: relative; cursor: pointer; flex-shrink: 0; }
+    .t-on { background: #3C2E78; } .t-off { background: rgba(100, 80, 180, 0.2); }
+    .t-knob { position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+    .t-on .t-knob { right: 3px; } .t-off .t-knob { left: 3px; }
+    .api-input { width: 100%; border: none; outline: none; background: transparent; font-size: 12px; color: #1C1438; }
+    .api-input::placeholder { color: rgba(60, 46, 120, 0.35); }
+    .chevron { color: rgba(100, 80, 180, 0.3); font-size: 14px; }
+    .ver-footer { padding: 10px 16px 16px; text-align: center; font-size: 10px; color: rgba(60, 46, 120, 0.3); }
+  </style>
+</head>
+<body>
+<div class="panel">
+  <div class="topbar">
+    <div class="app-name">Shermay Focus</div>
+    <div class="tab-row">
+      <button class="tab-pill on" data-tab="plan">Plan</button>
+      <button class="tab-pill off" data-tab="focus">Focus</button>
+      <button class="tab-pill off" data-tab="history">History</button>
+      <button class="tab-pill off" data-tab="settings">Settings</button>
+    </div>
+  </div>
+
+  <div class="tab-content">
+    <section class="tab-page active" id="tab-plan">
+      <div class="plan-wrap">
+        <div class="plan-input">
+          <div class="plan-c">
+            <div class="plan-title">What would you like to do today?</div>
+            <div class="plan-sub">List your tasks in any order</div>
+            <label class="plan-lbl">Task list</label>
+            <div class="plan-field">
+              <textarea id="plan-tasks" class="pf-textarea" placeholder="English homework, reply to emails, buy groceries, exercise for 30 minutes…"></textarea>
+            </div>
+            <label class="plan-lbl">Available time</label>
+            <div class="plan-field">
+              <input id="plan-time" class="pf-input" placeholder="3 hours this morning, 2 this afternoon">
+            </div>
+            <label class="plan-lbl">Energy level</label>
+            <div id="energy-row" class="energy-row">
+              <button class="eopt" data-energy="low"><span class="e-lbl">Low</span></button>
+              <button class="eopt on" data-energy="mid"><span class="e-lbl on">Medium</span></button>
+              <button class="eopt" data-energy="high"><span class="e-lbl">High</span></button>
+            </div>
+            <button class="plan-btn" id="plan-go-btn">
+              Plan my day
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="plan-result">
+          <div class="result-head">AI Your plan</div>
+          <div class="result-scroll" id="plan-result">
+            <div class="placeholder">
+              Select Plan my day to see tasks, breaks and controls to edit / replan.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-focus">
+      <div class="timer-bg">
+        <div class="session-pill">
+          <span id="focus-dot" class="sdot idle"></span>
+          <span id="focus-status">Ready to focus</span>
+        </div>
+        <div class="timer-task" id="focus-task">Choose a task to focus on</div>
+        <div class="timer-num" id="focus-time">25:00</div>
+        <div class="timer-ctrls">
+          <button class="ctrl-circle" id="focus-pause" style="display:none;">
+            <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="#3C2E78" stroke="none">
+              <rect x="6" y="4" width="4" height="16" rx="1"/>
+              <rect x="14" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </button>
+          <button class="ctrl-pill" id="focus-start">Start focus</button>
+          <button class="ctrl-pill ghost" id="focus-finish" style="display:none;">Finish</button>
+        </div>
+        <div class="ready-hint" id="focus-hint">Sounds and study videos stay available throughout your session.</div>
+      </div>
+      <div class="panel-section">
+        <div class="sec-card">
+          <div class="sec-header"><div class="sec-label">Background sounds</div></div>
+          <div class="sound-grid" id="sound-grid">
+            <button class="snd son" data-sound="Cafe">Cafe</button>
+            <button class="snd soff" data-sound="Brown noise">Brown noise</button>
+            <button class="snd soff" data-sound="City streets">City streets</button>
+            <button class="snd soff" data-sound="Library">Library</button>
+            <button class="snd soff" data-sound="Rain">Rain</button>
+            <button class="snd soff" data-sound="Forest">Forest</button>
+          </div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-header"><div class="sec-label">Study together</div></div>
+          <div id="video-list">
+            <button class="vid vplay" data-url="https://www.youtube.com/results?search_query=study+with+me+cafe+ambience">
+              <span class="vid-thumb" style="background:linear-gradient(135deg,#C8B0E8,#9070C0);">
+                <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <span style="flex:1;min-width:0;text-align:left;">
+                <span class="vid-ttl">Study together · Cafe ambience</span>
+                <span class="vid-dur">2 h 14 min</span>
+              </span>
+            </button>
+            <button class="vid vidle" data-url="https://www.youtube.com/results?search_query=4+hour+deep+work+focus+session">
+              <span class="vid-thumb" style="background:linear-gradient(135deg,#B0C8E8,#8090C0);">
+                <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <span style="flex:1;min-width:0;text-align:left;">
+                <span class="vid-ttl">Deep focus livestream</span>
+                <span class="vid-dur">4 h 02 min</span>
+              </span>
+            </button>
+            <button class="vid vidle" data-url="https://www.youtube.com/results?search_query=rainy+day+study+with+me">
+              <span class="vid-thumb" style="background:linear-gradient(135deg,#C8E0C0,#90B880);">
+                <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <span style="flex:1;min-width:0;text-align:left;">
+                <span class="vid-ttl">Rainy day study</span>
+                <span class="vid-dur">1 h 45 min</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-history">
+      <div class="hist-hero">
+        <div class="hist-week" id="hist-week"></div>
+        <div class="hist-summary">
+          <div>
+            <div class="hist-big" id="hist-total">0m</div>
+            <div class="hist-label">Focus time this week</div>
+          </div>
+          <div class="hist-sub-right">
+            <div class="hist-sub-big" id="hist-count">0sessions</div>
+            <div class="hist-sub-lbl">Focus sessions</div>
+          </div>
+        </div>
+        <div class="chart" id="hist-chart"></div>
+      </div>
+      <div class="hist-body" id="hist-body"></div>
+    </section>
+
+    <section class="tab-page" id="tab-settings">
+      <div class="settings-body">
+        <div class="settings-section">
+          <div class="settings-group-title">AI Settings</div>
+          <div class="settings-card">
+            <div class="setting-row">
+              <div class="setting-icon si-orange">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#C87030" stroke-width="1.6">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <div class="setting-name">Anthropic key</div>
+                <input id="api-key-input" class="api-input" type="password" placeholder="sk-ant-api03-...">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-group-title">Focus mode</div>
+          <div class="settings-card">
+            <button class="setting-row" id="open-wide-row">
+              <span class="setting-icon si-green">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#286045" stroke-width="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+                </svg>
+              </span>
+              <span class="setting-info">
+                <span class="setting-name">Open main window</span>
+                <span class="setting-desc">View all pages in the main window</span>
+              </span>
+              <span class="chevron">›</span>
+            </button>
+            <button class="setting-row" id="autostart-row">
+              <span class="setting-icon si-purple">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" stroke="#6A42C0" stroke-width="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </span>
+              <span class="setting-info">
+                <span class="setting-name">Open at login</span>
+                <span class="setting-desc">Start the app when you log in</span>
+              </span>
+              <span class="toggle t-off" id="autostart-toggle"><span class="t-knob"></span></span>
+            </button>
+          </div>
+        </div>
+        <div class="ver-footer">Shermay Focus v1.0 · Made for you</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const store = {
+    get: (k, def) => {
+      try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; }
+      catch { return def; }
+    },
+    set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+  };
+
+  const SOUND_FILES = {
+    "Cafe": "cafe.mp3",
+    "Brown noise": "brown-noise.mp3",
+    "City streets": "street.mp3",
+    "Library": "library.mp3",
+    "Rain": "rain.mp3",
+    "Forest": "forest.mp3"
+  };
+
+  const state = {
+    tab: "plan",
+    energy: "mid",
+    planTasks: [],
+    timerTask: "Focus task",
+    timerTotal: 25 * 60,
+    timerLeft: 25 * 60,
+    timerRunning: false,
+    timerId: null,
+    sound: "Cafe",
+    audio: null
+  };
+
+  const fmtTime = (sec) => {
+    const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0");
+    const s = String(Math.floor(Math.max(0, sec) % 60)).padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  function navTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab-pill").forEach((btn) => {
+      btn.className = "tab-pill " + (btn.dataset.tab === tab ? "on" : "off");
+    });
+    document.querySelectorAll(".tab-page").forEach((page) => {
+      page.classList.toggle("active", page.id === `tab-${tab}`);
+    });
+    if (tab === "history") renderHistory();
+  }
+
+  document.querySelector(".tab-row").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (btn) navTab(btn.dataset.tab);
+  });
+
+  document.getElementById("energy-row").addEventListener("click", (e) => {
+    const item = e.target.closest("[data-energy]");
+    if (!item) return;
+    state.energy = item.dataset.energy;
+    document.querySelectorAll("#energy-row .eopt").forEach((opt) => {
+      const on = opt.dataset.energy === state.energy;
+      opt.classList.toggle("on", on);
+      opt.querySelector(".e-lbl")?.classList.toggle("on", on);
+    });
+  });
+
+  function normalizePlan(raw) {
+    const fromSchedule = Array.isArray(raw?.schedule) ? raw.schedule : [];
+    const fromTasks = Array.isArray(raw?.tasks) ? raw.tasks : [];
+    const source = fromSchedule.length ? fromSchedule : fromTasks;
+    const tasks = source.map((item) => {
+      const rawType = item.type || "focus";
+      const type = rawType === "break" ? "rest" : rawType;
+      return {
+        name: item.name || item.task || "Untitled task",
+        type,
+        reason: item.reason || item.note || "Based on your energy and available time",
+        duration: Number(item.duration) || 25
+      };
+    });
+    return { tasks, summary: raw?.summary || "" };
+  }
+
+  function renderPlanResult(data) {
+    state.planTasks = data.tasks;
+    const root = document.getElementById("plan-result");
+    if (!data.tasks.length) {
+      root.innerHTML = `<div class="placeholder">No plan returned. Please try again.</div>`;
+      return;
+    }
+    const items = [];
+    data.tasks.forEach((task, idx) => {
+      const isRest = task.type === "rest";
+      if (isRest) {
+        items.push(`<div class="rest-block">Break · ${task.duration} min · ${task.reason}</div>`);
+        return;
+      }
+      const cls = task.type === "light" ? "bd-light" : "bd-focus";
+      const lbl = task.type === "light" ? "Light task" : "Focus";
+      items.push(`
+        <article class="tc">
+          <div class="tc-top"><span class="tc-badge ${cls}">${lbl}</span></div>
+          <div class="tc-name">${task.name}</div>
+          <div class="tc-desc">${task.reason}</div>
+          <div class="tc-footer">
+            <div class="tc-time">${task.duration} min</div>
+            <button class="tc-btn" data-focus-idx="${idx}">Start focus</button>
+          </div>
+        </article>`);
+      if (idx < data.tasks.length - 1 && data.tasks[idx + 1].type !== "rest") {
+        items.push(`<div class="rest-block">Break · 10 min</div>`);
+      }
+    });
+    root.innerHTML = [
+      data.summary ? `<div class="placeholder">${data.summary}</div>` : "",
+      ...items,
+      `<div class="action-row">
+        <button class="act-btn" id="plan-edit">Edit</button>
+        <button class="act-btn" id="plan-rerun">Replan</button>
+      </div>`
+    ].join("");
+  }
+
+  async function runPlan() {
+    const tasks = document.getElementById("plan-tasks").value.trim();
+    if (!tasks) {
+      alert("Enter your tasks first.");
+      return;
+    }
+    const apiKey = store.get("sf_api_key", "");
+    if (!apiKey) {
+      navTab("settings");
+      document.getElementById("api-key-input").focus();
+      return;
+    }
+    const btn = document.getElementById("plan-go-btn");
+    btn.disabled = true;
+    btn.textContent = "Planning...";
+    try {
+      const timeSlots = document.getElementById("plan-time").value.trim();
+      const energyMap = { low: "Low", mid: "Medium", high: "High" };
+      const raw = await window.sf?.scheduleToday({
+        tasks,
+        timeSlots,
+        notes: `Energy level: ${energyMap[state.energy]}`,
+        apiKey
+      });
+      if (raw?.error) throw new Error(raw.error);
+      const normalized = normalizePlan(raw || {});
+      store.set("sf_popup_plan", normalized);
+      renderPlanResult(normalized);
+    } catch (error) {
+      alert(`Planning failed: ${error.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `Plan my day
+        <svg class="ic" width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>`;
+    }
+  }
+
+  document.getElementById("plan-go-btn").addEventListener("click", runPlan);
+  document.getElementById("plan-result").addEventListener("click", (e) => {
+    const enter = e.target.closest("[data-focus-idx]");
+    if (enter) {
+      const task = state.planTasks[Number(enter.dataset.focusIdx)];
+      if (task) startTimer(task.name, (task.duration || 25) * 60);
+      navTab("focus");
+      return;
+    }
+    if (e.target.id === "plan-edit") {
+      document.getElementById("plan-tasks").focus();
+    }
+    if (e.target.id === "plan-rerun") runPlan();
+  });
+
+  function updateFocusUI(done = false) {
+    document.getElementById("focus-time").textContent = fmtTime(state.timerLeft);
+    document.getElementById("focus-task").textContent = state.timerTask;
+    const status = document.getElementById("focus-status");
+    const dot = document.getElementById("focus-dot");
+    const start = document.getElementById("focus-start");
+    const pause = document.getElementById("focus-pause");
+    const finish = document.getElementById("focus-finish");
+    const hint = document.getElementById("focus-hint");
+
+    if (done) {
+      status.textContent = "Session complete";
+      dot.className = "sdot idle";
+      start.style.display = "";
+      start.textContent = "Start again";
+      pause.style.display = "none";
+      finish.style.display = "none";
+      hint.textContent = "Session complete. Keep up your rhythm.";
+      return;
+    }
+    if (state.timerRunning) {
+      status.textContent = "Focusing";
+      dot.className = "sdot";
+      start.style.display = "none";
+      pause.style.display = "";
+      finish.style.display = "";
+      hint.textContent = "Sounds and study videos stay available.";
+      return;
+    }
+    if (state.timerLeft < state.timerTotal) {
+      status.textContent = "Paused";
+      dot.className = "sdot idle";
+      start.style.display = "";
+      start.textContent = "Resume focus";
+      pause.style.display = "none";
+      finish.style.display = "";
+      hint.textContent = "Resume your session to continue the countdown.";
+      return;
+    }
+    status.textContent = "Ready to focus";
+    dot.className = "sdot idle";
+    start.style.display = "";
+    start.textContent = "Start focus";
+    pause.style.display = "none";
+    finish.style.display = "none";
+    hint.textContent = "Sounds and study videos stay available throughout your session.";
+  }
+
+  function startTimer(taskName, seconds) {
+    if (state.timerId) clearInterval(state.timerId);
+    state.timerTask = taskName || state.timerTask;
+    state.timerTotal = seconds || state.timerTotal;
+    state.timerLeft = state.timerTotal;
+    state.timerRunning = true;
+    updateFocusUI();
+    state.timerId = setInterval(tick, 1000);
+    window.sf?.miniTimerShow({
+      task: state.timerTask,
+      total: state.timerTotal,
+      remaining: state.timerLeft,
+      timeStr: fmtTime(state.timerLeft),
+      pct: 0
+    });
+  }
+
+  function tick() {
+    if (!state.timerRunning) return;
+    state.timerLeft = Math.max(0, state.timerLeft - 1);
+    const pct = 1 - state.timerLeft / Math.max(1, state.timerTotal);
+    updateFocusUI();
+    window.sf?.miniTimerUpdate({
+      task: state.timerTask,
+      total: state.timerTotal,
+      remaining: state.timerLeft,
+      timeStr: fmtTime(state.timerLeft),
+      pct
+    });
+    if (state.timerLeft === 0) finishTimer();
+  }
+
+  function pauseTimer() {
+    state.timerRunning = false;
+    updateFocusUI();
+    window.sf?.miniTimerUpdate({
+      task: state.timerTask,
+      total: state.timerTotal,
+      remaining: state.timerLeft,
+      timeStr: fmtTime(state.timerLeft),
+      pct: 1 - state.timerLeft / Math.max(1, state.timerTotal),
+      sub: "Paused"
+    });
+  }
+
+  function finishTimer() {
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    const minutes = Math.max(1, Math.round((state.timerTotal - state.timerLeft) / 60));
+    const history = store.get("sf_history", []);
+    history.unshift({
+      name: state.timerTask,
+      type: "focus",
+      duration: minutes,
+      date: new Date().toISOString()
+    });
+    if (history.length > 150) history.pop();
+    store.set("sf_history", history);
+    state.timerRunning = false;
+    state.timerLeft = state.timerTotal;
+    updateFocusUI(true);
+    window.sf?.miniTimerHide();
+    window.sf?.notify("Session complete", `${state.timerTask} · ${minutes} min`);
+  }
+
+  document.getElementById("focus-start").addEventListener("click", () => {
+    if (!state.timerRunning && state.timerLeft < state.timerTotal) {
+      state.timerRunning = true;
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(tick, 1000);
+      updateFocusUI();
+      return;
+    }
+    startTimer(state.timerTask || "Focus task", state.timerTotal || 25 * 60);
+  });
+  document.getElementById("focus-pause").addEventListener("click", pauseTimer);
+  document.getElementById("focus-finish").addEventListener("click", finishTimer);
+
+  function stopAudio() {
+    if (!state.audio) return;
+    state.audio.pause();
+    state.audio.currentTime = 0;
+  }
+
+  function playSound(name) {
+    state.sound = name;
+    document.querySelectorAll("#sound-grid .snd").forEach((btn) => {
+      btn.className = "snd " + (btn.dataset.sound === state.sound ? "son" : "soff");
+    });
+    const file = SOUND_FILES[name];
+    if (!file) return;
+    stopAudio();
+    const audio = new Audio(`../assets/sounds/${file}`);
+    audio.loop = true;
+    audio.volume = 0.35;
+    audio.play().then(() => {
+      state.audio = audio;
+    }).catch(() => {
+      state.audio = null;
+      window.sf?.notify("Sound unavailable", "No assets/sounds MP3 files found");
+    });
+  }
+
+  document.getElementById("sound-grid").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sound]");
+    if (!btn) return;
+    playSound(btn.dataset.sound);
+  });
+
+  document.getElementById("video-list").addEventListener("click", (e) => {
+    const item = e.target.closest("[data-url]");
+    if (!item) return;
+    document.querySelectorAll("#video-list .vid").forEach((v) => {
+      v.classList.remove("vplay");
+      v.classList.add("vidle");
+    });
+    item.classList.remove("vidle");
+    item.classList.add("vplay");
+    window.sf?.openExternal(item.dataset.url);
+  });
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    const now = new Date();
+    const diff = Math.floor((now - d) / 86400000);
+    const t = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+    if (diff === 0) return `Today ${t}`;
+    if (diff === 1) return `Yesterday ${t}`;
+    return `${d.toLocaleDateString("en-US", { month: "numeric", day: "numeric" })} ${t}`;
+  }
+
+  function renderHistory() {
+    const list = store.get("sf_history", []);
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(now.getDate() - now.getDay());
+    start.setHours(0, 0, 0, 0);
+    const week = list.filter((h) => new Date(h.date) >= start);
+    const totalMins = week.reduce((sum, h) => sum + (Number(h.duration) || 0), 0);
+    document.getElementById("hist-week").textContent =
+      `This week · ${start.toLocaleDateString("en-US", { month: "numeric", day: "numeric" })} — ${now.toLocaleDateString("en-US", { month: "numeric", day: "numeric" })}`;
+    document.getElementById("hist-total").textContent = totalMins >= 60 ? `${(totalMins / 60).toFixed(1)}h` : `${totalMins}m`;
+    document.getElementById("hist-count").textContent = `${week.length}sessions`;
+
+    const byDay = [0, 0, 0, 0, 0, 0, 0];
+    week.forEach((it) => { byDay[new Date(it.date).getDay()] += Number(it.duration) || 0; });
+    const max = Math.max(...byDay, 1);
+    const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    document.getElementById("hist-chart").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((idx) => {
+      const h = Math.max(4, Math.round((byDay[idx] / max) * 44));
+      return `<div class="bar-wrap"><div class="bar${idx === now.getDay() ? " active" : ""}" style="height:${h}px;"></div><div class="bar-lbl">${labels[idx]}</div></div>`;
+    }).join("");
+
+    const body = document.getElementById("hist-body");
+    if (!list.length) {
+      body.innerHTML = `<div class="sessions-hdr">Recent sessions</div><div class="placeholder" style="margin:0 16px;">No history yet</div>`;
+      return;
+    }
+    body.innerHTML = `<div class="sessions-hdr">Recent sessions</div>` + list.slice(0, 24).map((it) => `
+      <article class="session-item">
+        <div class="si-top"><div class="si-cat">Focus</div></div>
+        <div class="si-name">${it.name || "Focus task"}</div>
+        <div class="si-date">${fmtDate(it.date)}</div>
+        <div class="si-footer">
+          <div class="si-dur">${it.duration || 0}m</div>
+          <span class="si-type st-focus">Deep focus</span>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function setToggle(id, on) {
+    document.getElementById(id).className = "toggle " + (on ? "t-on" : "t-off");
+  }
+
+  async function initSettings() {
+    const apiInput = document.getElementById("api-key-input");
+    apiInput.value = store.get("sf_api_key", "");
+    apiInput.addEventListener("blur", () => store.set("sf_api_key", apiInput.value.trim()));
+
+    const auto = await window.sf?.getAutoStart?.();
+    setToggle("autostart-toggle", Boolean(auto));
+    document.getElementById("autostart-row").addEventListener("click", async () => {
+      const next = !document.getElementById("autostart-toggle").classList.contains("t-on");
+      await window.sf?.setAutoStart?.(next);
+      setToggle("autostart-toggle", next);
+    });
+    document.getElementById("open-wide-row").addEventListener("click", () => window.sf?.openWide?.());
+  }
+
+  window.sf?.onMiniAction?.((payload) => {
+    const action = typeof payload === 'string' ? payload : payload?.action;
+    if (action === 'pause' || action === 'toggle') pauseTimer();
+    if (action === 'finish') finishTimer();
+  });
+
+  const savedPlan = store.get("sf_popup_plan", null);
+  if (savedPlan?.tasks?.length) renderPlanResult(savedPlan);
+  updateFocusUI();
+  initSettings();
+  renderHistory();
+</script>
+</body>
+</html>
