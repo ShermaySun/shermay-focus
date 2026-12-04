@@ -1,0 +1,45 @@
+{
+  "name": "shermay-focus",
+  "version": "1.0.3",
+  "description": "Shermay Focus — ADHD 专注助手",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac dmg",
+    "build:icons": "sh scripts/build-icon-icns.sh",
+    "build:dir": "electron-builder --mac dir",
+    "install:app": "sh scripts/install-built-app.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.50.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.shermayfocus.app",
+    "productName": "Shermay Focus",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json",
+      "node_modules/**/*",
+      "!node_modules/@anthropic-ai/sdk/**/*.md",
+      "!.tmp_asar_check/**",
+      "!.tmp_asar/**",
+      "!dist/**"
+    ],
+    "mac": {
+      "icon": "assets/icon.icns",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "extraResources": [
+      { "from": "assets/sounds", "to": "sounds" }
+    ]
+  }
+}
