@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output and temporary packaging folders
+dist/
+.tmp_asar/
+.tmp_asar_check/
+
+# Old prototypes and local app shortcuts (not part of the published source)
+adhd app/
+
+# Secrets (the app reads API keys from Settings, but keep any local env files out of Git)
+.env
+.env.*
+!.env.example
+
+# macOS / editor files
+.DS_Store
+.vscode/
+.idea/
+*.log
